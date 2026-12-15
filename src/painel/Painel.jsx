@@ -1,6 +1,7 @@
 import {
   Ban,
   Cake,
+  CakeSlice,
   CalendarDays,
   ChartColumn,
   CircleUser,
@@ -35,6 +36,7 @@ const SECOES = {
   horarios: [Clock, 'Horários livres'],
   bloqueios: [Ban, 'Bloqueios'],
   aniversarios: [Cake, 'Aniversários'],
+  sabores: [CakeSlice, 'Sabores e tamanhos'],
   perfil: [CircleUser, 'Meu perfil'],
   estoque: [Package, 'Estoque'],
   portfolio: [Images, 'Meu portfólio'],
@@ -104,7 +106,15 @@ function Avatar({ nome, grande }) {
   )
 }
 
-export default function Painel({ cfg, pedidos, novos, onAcao, onAviso }) {
+export default function Painel({
+  cfg,
+  pedidos,
+  novos,
+  onAcao,
+  onAviso,
+  cardapio,
+  onCardapio,
+}) {
   const d = useMemo(() => montaDados(cfg), [cfg])
   // negócio sem preço definido na demo: mostra "—" no lugar do valor
   const reais = (v) =>
@@ -352,6 +362,10 @@ export default function Painel({ cfg, pedidos, novos, onAcao, onAviso }) {
               </span>
             </div>
           ))}
+
+        {aba === 'sabores' && cardapio && (
+          <Sabores cardapio={cardapio} onCardapio={onCardapio} />
+        )}
 
         {aba === 'servicos' &&
           d.servicos.map((s) => (
@@ -671,5 +685,93 @@ export default function Painel({ cfg, pedidos, novos, onAcao, onAviso }) {
         )}
       </div>
     </div>
+  )
+}
+
+// Sabores e tamanhos: a Rita muda nome, descrição e fatias, e o site
+// usa a lista nova na hora (massas, recheios e tamanhos da encomenda)
+const GRUPOS = [
+  ['massas', 'Massas', 'Descreva a massa'],
+  ['recheios', 'Recheios', 'O que vai no recheio'],
+  ['tamanhos', 'Tamanhos', null],
+]
+function Sabores({ cardapio, onCardapio }) {
+  const muda = (g, i, campo, v) =>
+    onCardapio((c) => ({
+      ...c,
+      [g]: c[g].map((x, j) => (j === i ? { ...x, [campo]: v } : x)),
+    }))
+  const tira = (g, i) =>
+    onCardapio((c) => ({ ...c, [g]: c[g].filter((_, j) => j !== i) }))
+  const poe = (g) =>
+    onCardapio((c) => ({
+      ...c,
+      [g]: [
+        ...c[g],
+        g === 'tamanhos' ? { n: 'Novo tamanho', f: 30 } : { n: '', d: '' },
+      ],
+    }))
+  return (
+    <>
+      <p className="pd-vazio">
+        O que você muda aqui aparece na hora na encomenda do site.
+      </p>
+      {GRUPOS.map(([g, titulo, dica]) => (
+        <section key={g} className="pd-sab">
+          <h4>{titulo}</h4>
+          {cardapio[g].map((x, i) => (
+            <div key={i} className="pd-linha pd-sab__item">
+              <div>
+                <input
+                  aria-label={`Nome (${titulo})`}
+                  placeholder="Nome"
+                  value={x.n}
+                  onChange={(e) => muda(g, i, 'n', e.target.value)}
+                />
+                {dica ? (
+                  <textarea
+                    aria-label={`Descrição (${titulo})`}
+                    rows={2}
+                    placeholder={dica}
+                    value={x.d}
+                    onChange={(e) => muda(g, i, 'd', e.target.value)}
+                  />
+                ) : (
+                  <label className="pd-sab__fatias">
+                    <input
+                      type="number"
+                      min="4"
+                      max="200"
+                      value={x.f}
+                      onChange={(e) =>
+                        muda(
+                          g,
+                          i,
+                          'f',
+                          Math.max(1, Number(e.target.value) || 1),
+                        )
+                      }
+                    />
+                    fatias
+                  </label>
+                )}
+              </div>
+              <button
+                className="pd-sab__tira"
+                aria-label={`Tirar ${x.n || 'item'}`}
+                disabled={cardapio[g].length <= 1}
+                onClick={() => tira(g, i)}
+              >
+                <X size={15} />
+              </button>
+            </div>
+          ))}
+          <button className="pd-sab__poe" onClick={() => poe(g)}>
+            <Plus size={14} /> Adicionar{' '}
+            {titulo.toLowerCase().replace(/s$/, '')}
+          </button>
+        </section>
+      ))}
+    </>
   )
 }

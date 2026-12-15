@@ -20,7 +20,7 @@ import {
   UserPlus,
   Wallet,
 } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import PoweredNukze from './PoweredNukze'
 import './AgendaPassos.css'
 import './Rita.css'
@@ -119,28 +119,23 @@ const CALDA =
       `L${x + w} 10C${x + w} ${10 + l * 0.6} ${x + w * 0.9} ${10 + l} ${x} ${10 + l}C${x - w * 0.9} ${10 + l} ${x - w} ${10 + l * 0.6} ${x - w} 10`,
   ).join('') +
   'L0 10Z'
-const TAMANHOS = [
-  ['Pequena', 'até 15 fatias'],
-  ['Média', 'até 25 fatias'],
-  ['Grande', 'até 40 fatias'],
-  ['Festa', '60 fatias ou mais'],
-]
-// Desenho de cada tamanho: andares [largura, altura] de baixo pra cima,
-// e quanto da barra de fatias ele enche
-const TAM_DESENHO = [
-  [[[38, 20]], 25],
-  [[[52, 26]], 42],
-  [[[66, 32]], 67],
-  [
-    [
+// Tamanho pelo número de fatias (a Rita muda no painel)
+const legendaTam = (tams, i) =>
+  i === tams.length - 1 && tams.length > 1
+    ? `${tams[i].f} fatias ou mais`
+    : `até ${tams[i].f} fatias`
+// Andares do desenho de lado [largura, altura]: cresce com as fatias,
+// e de 50 fatias pra cima vira torta de 2 andares
+function andaresDe(f) {
+  if (f >= 50)
+    return [
       [68, 24],
       [44, 20],
-    ],
-    100,
-  ],
-]
-function BoloTam({ i }) {
-  const [andares] = TAM_DESENHO[i]
+    ]
+  return [[Math.min(66, 28 + f * 0.95), Math.min(32, 14 + f * 0.45)]]
+}
+function BoloTam({ f }) {
+  const andares = andaresDe(f)
   let base = 58
   const partes = andares.map(([w, h], k) => {
     const x = 40 - w / 2
@@ -171,10 +166,10 @@ function BoloTam({ i }) {
           rx="3"
           className="ri-bolo__cobertura"
         />
-        {[0.2, 0.45, 0.72].map((f) => (
+        {[0.2, 0.45, 0.72].map((p) => (
           <ellipse
-            key={f}
-            cx={x + w * f}
+            key={p}
+            cx={x + w * p}
             cy={topo + 6}
             rx="2.2"
             ry="3.2"
@@ -199,36 +194,205 @@ function BoloTam({ i }) {
         <rect x="38.8" y={base - 10} width="2.4" height="10" rx="1" />
         <ellipse cx="40" cy={base - 13} rx="2.2" ry="3.4" />
       </g>
-      {wTopo > 40 && (
-        <circle
-          cx={40 - wTopo / 4}
-          cy={base + 2.5}
-          r="1"
-          className="ri-bolo__confeito"
-        />
-      )}
-      {wTopo > 40 && (
-        <circle
-          cx={40 + wTopo / 4}
-          cy={base + 2.5}
-          r="1"
-          className="ri-bolo__confeito"
-        />
-      )}
+      {wTopo > 40 &&
+        [-1, 1].map((l) => (
+          <circle
+            key={l}
+            cx={40 + (l * wTopo) / 4}
+            cy={base + 2.5}
+            r="1"
+            className="ri-bolo__confeito"
+          />
+        ))}
     </svg>
   )
 }
 
-// Sabores de exemplo: a lista final é a da Rita
-const MASSAS = ['Branca', 'Chocolate', 'Mesclada']
-const RECHEIOS = [
-  'Brigadeiro',
-  'Ninho',
-  'Doce de leite',
-  'Morango',
-  'Abacaxi com coco',
-  'Prestígio',
-]
+// Vista de cima: a torta no formato escolhido, já cortada nas fatias do tamanho
+const CORACAO =
+  'M50 74C22 56 5 42 5 25 5 12 15 4 27 4c10 0 18 6 23 14C55 10 63 4 73 4c12 0 22 8 22 21 0 17-17 31-45 49Z'
+// Aumenta o caminho do coração mexendo nos números (sem transform),
+// pra borda de confeito ficar do mesmo tamanho em toda torta
+function escalaCaminho(d, k, x0, y0) {
+  return d.replace(/([A-Za-z])([^A-Za-z]*)/g, (_, cmd, nums) => {
+    const v = (nums.match(/-?[\d.]+/g) || []).map(Number)
+    const abs = cmd === cmd.toUpperCase()
+    return (
+      cmd +
+      v
+        .map((n, i) => (abs ? n * k + (i % 2 ? y0 : x0) : n * k).toFixed(1))
+        .join(' ')
+    )
+  })
+}
+function cortes(formato, f, s) {
+  const cx = 110
+  const cy = 84
+  const linhas = []
+  const aneis = []
+  if (formato === 'Redonda') {
+    const R = 74 * s
+    const qtd =
+      f <= 16
+        ? [f]
+        : f < 50
+          ? [Math.round(f * 0.32), f - Math.round(f * 0.32)]
+          : [
+              Math.round(f * 0.15),
+              Math.round(f * 0.32),
+              f - Math.round(f * 0.15) - Math.round(f * 0.32),
+            ]
+    qtd.forEach((n, j) => {
+      const r0 = j ? (R * j) / qtd.length : 0
+      const r1 = (R * (j + 1)) / qtd.length
+      if (j) aneis.push(r0)
+      for (let i = 0; i < n; i++) {
+        const a = (2 * Math.PI * i) / n + j * 0.35 - Math.PI / 2
+        linhas.push([
+          cx + r0 * Math.cos(a),
+          cy + r0 * Math.sin(a),
+          cx + r1 * Math.cos(a),
+          cy + r1 * Math.sin(a),
+        ])
+      }
+    })
+    return { forma: <circle cx={cx} cy={cy} r={R} />, linhas, aneis, cx, cy }
+  }
+  if (formato === 'Retangular') {
+    const W = 186 * s
+    const H = W / 1.55
+    let melhor = [1, f, Infinity]
+    for (let r = 1; r <= 12; r++) {
+      const c = Math.max(1, Math.round(f / r))
+      const nota = Math.abs(r * c - f) * 3 + Math.abs(c / r - 1.55)
+      if (nota < melhor[2]) melhor = [r, c, nota]
+    }
+    const [r, c] = melhor
+    const x0 = cx - W / 2
+    const y0 = cy - H / 2
+    for (let i = 1; i < c; i++)
+      linhas.push([x0 + (W * i) / c, y0, x0 + (W * i) / c, y0 + H])
+    for (let i = 1; i < r; i++)
+      linhas.push([x0, y0 + (H * i) / r, x0 + W, y0 + (H * i) / r])
+    return {
+      forma: <rect x={x0} y={y0} width={W} height={H} rx={8 * s} />,
+      linhas,
+      aneis,
+      cx,
+      cy,
+    }
+  }
+  // coração: grade cortada no contorno do coração
+  const k = 1.95 * s
+  const x0 = cx - 50 * k
+  const y0 = cy - 39 * k
+  const lado = Math.sqrt((0.62 * 90 * k * 70 * k) / f)
+  for (let x = x0 + 5 * k + lado; x < x0 + 95 * k; x += lado)
+    linhas.push([x, y0, x, y0 + 76 * k])
+  for (let y = y0 + 4 * k + lado; y < y0 + 74 * k; y += lado)
+    linhas.push([x0, y, x0 + 100 * k, y])
+  return {
+    forma: <path d={escalaCaminho(CORACAO, k, x0, y0)} />,
+    linhas,
+    aneis,
+    cx,
+    cy,
+  }
+}
+function TortaDeCima({ formato, tam }) {
+  const id = useId()
+  const f = tam?.f || 0
+  const s = 0.6 + 0.4 * Math.min(1, (f || 25) / 60)
+  const { forma, linhas, aneis, cx, cy } = cortes(formato, f || 1, s)
+  return (
+    <div className="ri-cima">
+      <svg viewBox="0 0 220 168" aria-hidden="true">
+        <defs>
+          <clipPath id={id}>{forma}</clipPath>
+        </defs>
+        <ellipse
+          cx={cx}
+          cy={cy + 8}
+          rx={98 * s}
+          ry={70 * s}
+          className="ri-cima__prato"
+        />
+        <g className="ri-cima__torta">{forma}</g>
+        {f > 0 && (
+          <g
+            key={`${formato}-${f}`}
+            clipPath={`url(#${id})`}
+            className="ri-cima__cortes"
+          >
+            {aneis.map((r, i) => (
+              <circle key={`a${i}`} cx={cx} cy={cy} r={r} pathLength="1" />
+            ))}
+            {linhas.map(([x1, y1, x2, y2], i) => (
+              <line
+                key={i}
+                x1={x1}
+                y1={y1}
+                x2={x2}
+                y2={y2}
+                pathLength="1"
+                style={{ animationDelay: `${Math.min(i * 18, 500)}ms` }}
+              />
+            ))}
+          </g>
+        )}
+        <g className="ri-cima__borda">{forma}</g>
+      </svg>
+      <p>
+        {f ? (
+          <>
+            <b>
+              {formato} · {tam.n}
+            </b>
+            <span>vista de cima, cortada em {f} fatias</span>
+          </>
+        ) : (
+          <span>Escolha o tamanho pra ver as fatias da sua torta</span>
+        )}
+      </p>
+    </div>
+  )
+}
+
+// Cor da massa pelo nome (a Rita pode criar outras no painel)
+function corMassa(n) {
+  if (/mescl|marm/i.test(n)) return 'mesclada'
+  if (/choc|cacau|nega|preta/i.test(n)) return 'chocolate'
+  if (/red|velvet|vermelh/i.test(n)) return 'red'
+  if (/cenour/i.test(n)) return 'cenoura'
+  return 'branca'
+}
+function FatiaMassa({ n }) {
+  const cor = corMassa(n)
+  return (
+    <svg
+      className={`ri-fatia ri-fatia--${cor}`}
+      viewBox="0 0 70 44"
+      aria-hidden="true"
+    >
+      <path d="M6 40 L64 40 L64 14 L6 14 Z" className="ri-fatia__massa" />
+      {cor === 'mesclada' && (
+        <path
+          d="M6 22c8-6 14 4 22-2s12-6 18 0 12 4 18-2v8c-6 6-12 2-18-2s-12 2-18 4-14-6-22 2Z"
+          className="ri-fatia__mescla"
+        />
+      )}
+      <rect x="6" y="26" width="58" height="4" className="ri-fatia__recheio" />
+      <path
+        d="M4 14c0-6 4-9 9-9h44c5 0 9 3 9 9Z"
+        className="ri-fatia__cobertura"
+      />
+      {[14, 26, 38, 50].map((x) => (
+        <circle key={x} cx={x} cy="6" r="1.4" className="ri-fatia__confeito" />
+      ))}
+    </svg>
+  )
+}
+
 const PASSOS = [
   [CakeSlice, 'Escolha a torta', 'Um modelo daqui ou a sua ideia.'],
   [CalendarHeart, 'Marque a data', 'Só aparecem os dias que ela ainda pega.'],
@@ -355,7 +519,8 @@ function mensagemPago(p) {
 const CPF_EXEMPLO = '529.982.247-25'
 
 // Encomenda em etapas: como continuar → torta → data → dados → revisão
-function Encomenda({ inicio, onVoltar, onConfirmar }) {
+function Encomenda({ inicio, cardapio, onVoltar, onConfirmar }) {
+  const { massas, recheios: RECHEIOS, tamanhos } = cardapio
   const [passo, setPasso] = useState(0)
   const [login, setLogin] = useState(false)
   const [entrando, setEntrando] = useState(false)
@@ -364,7 +529,7 @@ function Encomenda({ inicio, onVoltar, onConfirmar }) {
     modelo: inicio.modelo || null,
     formato: 'Redonda',
     tamanho: null,
-    massa: 'Branca',
+    massa: cardapio.massas[0]?.n || '',
     recheios: [],
     extra: false, // recheio extra além dos 2 (valor a combinar)
     tema: '',
@@ -593,33 +758,40 @@ function Encomenda({ inicio, onVoltar, onConfirmar }) {
           </div>
 
           <p className="ag-rot">Tamanho</p>
+          <TortaDeCima
+            formato={t.formato}
+            tam={tamanhos.find((x) => x.n === t.tamanho)}
+          />
           <div className="ri-tam ri-tam--bolo">
-            {TAMANHOS.map(([n, d], i) => (
+            {tamanhos.map((x, i) => (
               <button
-                key={n}
-                className={t.tamanho === n ? 'on' : ''}
-                onClick={() => muda('tamanho', n)}
-                aria-pressed={t.tamanho === n}
+                key={x.n}
+                className={t.tamanho === x.n ? 'on' : ''}
+                onClick={() => muda('tamanho', x.n)}
+                aria-pressed={t.tamanho === x.n}
               >
-                <BoloTam i={i} />
-                <b>{n}</b>
-                <small>{d}</small>
+                <BoloTam f={x.f} />
+                <b>{x.n}</b>
+                <small>{legendaTam(tamanhos, i)}</small>
                 <span className="ri-tam__barra" aria-hidden="true">
-                  <i style={{ width: `${TAM_DESENHO[i][1]}%` }} />
+                  <i style={{ width: `${Math.min(100, (x.f / 60) * 100)}%` }} />
                 </span>
               </button>
             ))}
           </div>
 
           <p className="ag-rot">Massa</p>
-          <div className="ri-chips">
-            {MASSAS.map((m) => (
+          <div className="ri-massas">
+            {massas.map((m) => (
               <button
-                key={m}
-                className={t.massa === m ? 'on' : ''}
-                onClick={() => muda('massa', m)}
+                key={m.n}
+                className={t.massa === m.n ? 'on' : ''}
+                aria-pressed={t.massa === m.n}
+                onClick={() => muda('massa', m.n)}
               >
-                {m}
+                <FatiaMassa n={m.n} />
+                <b>{m.n}</b>
+                {m.d && <small>{m.d}</small>}
               </button>
             ))}
           </div>
@@ -628,17 +800,24 @@ function Encomenda({ inicio, onVoltar, onConfirmar }) {
             Recheio (até {LIMITE_RECHEIO}
             {t.extra ? ' + 1 extra' : ''})
           </p>
-          <div className="ri-chips">
-            {RECHEIOS.map((r) => (
-              <button
-                key={r}
-                className={t.recheios.includes(r) ? 'on' : ''}
-                onClick={() => recheio(r)}
-              >
-                {t.recheios.includes(r) && <Check size={12} strokeWidth={3} />}{' '}
-                {r}
-              </button>
-            ))}
+          <div className="ri-recheios">
+            {RECHEIOS.map((r) => {
+              const on = t.recheios.includes(r.n)
+              return (
+                <button
+                  key={r.n}
+                  className={on ? 'on' : ''}
+                  aria-pressed={on}
+                  onClick={() => recheio(r.n)}
+                >
+                  <span className="ri-recheios__ok" aria-hidden="true">
+                    {on && <Check size={12} strokeWidth={3} />}
+                  </span>
+                  <b>{r.n}</b>
+                  {r.d && <small>{r.d}</small>}
+                </button>
+              )
+            })}
           </div>
           <button
             className={`ri-extra ${t.extra ? 'on' : ''}`}
@@ -1081,7 +1260,7 @@ function Cardapio({ onEscolher }) {
   )
 }
 
-export default function Rita({ onEnviar, verPainel }) {
+export default function Rita({ onEnviar, verPainel, cardapio }) {
   const [tela, setTela] = useState('inicio')
   const [inicio, setInicio] = useState({})
   const [pedido, setPedido] = useState(null)
@@ -1091,6 +1270,35 @@ export default function Rita({ onEnviar, verPainel }) {
   const [pix, setPix] = useState('aguardando')
   const [aviso, setAviso] = useState('')
   const [slide, setSlide] = useState(0)
+
+  // Calda de chocolate estica enquanto a pessoa rola e volta quando para
+  useEffect(() => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const raiz = document.documentElement
+    let y = scrollY
+    let tempo = performance.now()
+    let atual = 1
+    let solta
+    const rolou = () => {
+      const agora = performance.now()
+      const v = Math.abs(scrollY - y) / Math.max(16, agora - tempo)
+      y = scrollY
+      tempo = agora
+      atual = Math.max(atual, 1 + Math.min(1.6, v * 1.6))
+      raiz.style.setProperty('--ri-estica', atual.toFixed(2))
+      clearTimeout(solta)
+      solta = setTimeout(() => {
+        atual = 1
+        raiz.style.setProperty('--ri-estica', '1')
+      }, 180)
+    }
+    addEventListener('scroll', rolou, { passive: true })
+    return () => {
+      removeEventListener('scroll', rolou)
+      clearTimeout(solta)
+      raiz.style.removeProperty('--ri-estica')
+    }
+  }, [])
 
   // Fontes só desta demo (não pesam na home)
   useEffect(() => {
@@ -1271,6 +1479,7 @@ export default function Rita({ onEnviar, verPainel }) {
       {tela === 'encomenda' && (
         <Encomenda
           inicio={inicio}
+          cardapio={cardapio}
           onVoltar={() => setTela('inicio')}
           onConfirmar={confirmar}
         />

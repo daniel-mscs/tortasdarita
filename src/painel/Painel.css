@@ -789,3 +789,77 @@
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
+
+/* Sabores e tamanhos (editável) */
+.pd-sab {
+  margin-bottom: 18px;
+}
+.pd-sab h4 {
+  margin: 0 2px 8px;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--tx2);
+}
+.pd-sab__item {
+  align-items: flex-start;
+}
+.pd-sab__item > div {
+  display: grid;
+  gap: 6px;
+}
+.pd-sab input,
+.pd-sab textarea {
+  width: 100%;
+  padding: 7px 9px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--tx);
+  font: inherit;
+  resize: vertical;
+}
+.pd-sab input:focus,
+.pd-sab textarea:focus {
+  outline: 2px solid var(--o);
+  outline-offset: -1px;
+}
+.pd-sab > .pd-linha input:first-child {
+  font-weight: 700;
+}
+.pd-sab__fatias {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--tx2);
+}
+.pd-sab__fatias input {
+  width: 90px;
+}
+.pd-sab__tira {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--tx2);
+}
+.pd-sab__tira:disabled {
+  opacity: 0.35;
+}
+.pd-sab__poe {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border: 1px dashed var(--o);
+  border-radius: 999px;
+  background: none;
+  color: var(--o);
+  font-weight: 700;
+  font-size: 12px;
+}

@@ -23,14 +23,14 @@ export const rita = {
       'agendamentos',
       'clientes',
       'bloqueios',
-      'servicos',
+      'sabores',
       'portfolio',
       'configuracoes',
       'perfil',
     ],
     nomes: {
       agendamentos: 'Agenda',
-      servicos: 'Cardápio do site',
+      sabores: 'Sabores e tamanhos',
       bloqueios: 'Datas fechadas',
       portfolio: 'Fotos do carrossel',
     },
@@ -139,4 +139,38 @@ export const rita = {
   },
   pago: 'atendido',
   caixa: (p) => p.valor,
+}
+
+// Massas, recheios e tamanhos do site. A Rita muda tudo no painel
+// (Sabores e tamanhos) e o site usa a lista na hora.
+// São exemplos: os sabores de verdade vêm dela.
+export const cardapioInicial = {
+  massas: [
+    {
+      n: 'Branca',
+      d: 'Baunilha, fofinha e leve. Combina com qualquer recheio.',
+    },
+    {
+      n: 'Chocolate',
+      d: 'Úmida, feita com chocolate em pó. Pra quem ama chocolate.',
+    },
+    { n: 'Mesclada', d: 'Branca e chocolate marmorizadas na mesma fatia.' },
+  ],
+  recheios: [
+    {
+      n: 'Brigadeiro',
+      d: 'Chocolate, leite condensado e manteiga, bem cremoso.',
+    },
+    { n: 'Ninho', d: 'Creme de leite em pó com leite condensado.' },
+    { n: 'Doce de leite', d: 'Doce de leite cremoso, no ponto de colher.' },
+    { n: 'Morango', d: 'Creme branco com pedaços de morango fresco.' },
+    { n: 'Abacaxi com coco', d: 'Abacaxi cozido com coco ralado e creme.' },
+    { n: 'Prestígio', d: 'Chocolate com coco ralado, o clássico.' },
+  ],
+  tamanhos: [
+    { n: 'Pequena', f: 15 },
+    { n: 'Média', f: 25 },
+    { n: 'Grande', f: 40 },
+    { n: 'Festa', f: 60 },
+  ],
 }

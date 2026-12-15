@@ -1,6 +1,6 @@
 import { Suspense, lazy, useEffect, useReducer, useState } from 'react'
 import Rita from './site/Rita'
-import { rita } from './dados'
+import { cardapioInicial, rita } from './dados'
 import './App.css'
 
 // O painel da Rita só baixa quando alguém abre /painel
@@ -36,6 +36,8 @@ export default function App() {
   const [painel, setPainel] = useState(naPainel)
   const [estado, dispatch] = useReducer(reducer, undefined, inicial)
   const [push, setPush] = useState(null)
+  // massas, recheios e tamanhos: a Rita edita no painel e o site usa na hora
+  const [cardapio, setCardapio] = useState(cardapioInicial)
 
   // Botão voltar do navegador troca entre site e painel
   useEffect(() => {
@@ -99,10 +101,16 @@ export default function App() {
             novos={estado.novos}
             onAcao={acao}
             onAviso={setPush}
+            cardapio={cardapio}
+            onCardapio={setCardapio}
           />
         </Suspense>
       ) : (
-        <Rita onEnviar={enviar} verPainel={() => vai(true)} />
+        <Rita
+          onEnviar={enviar}
+          verPainel={() => vai(true)}
+          cardapio={cardapio}
+        />
       )}
 
       <button
