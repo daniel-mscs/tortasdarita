@@ -11,7 +11,7 @@ Veio da demo `nukze.com.br/?demo=rita` (repo nukze) e agora vive aqui, como site
 ## Código
 - `src/site/Rita.jsx` + `Rita.css`: o site (hero, cardápio com busca e fatia, encomenda em 5 passos, Pix).
 - `src/painel/Painel.jsx`: painel só de agenda, sem mensagem automática (a Rita chama no WhatsApp dela).
-- `src/dados.js`: status, botões e encomendas de exemplo do painel.
+- `src/dados.js`: status, botões e encomendas de exemplo do painel, e `cardapioInicial` (massas, recheios com descrição e tamanhos por número de fatias). A Rita edita em Painel → Sabores e tamanhos e o site usa na hora (por enquanto só na memória do navegador).
 - `src/App.jsx`: junta site e painel; encomendas ficam só na memória do navegador.
 - Fotos em `public/fotos/` (`<id>.webp` e `<id>-fatia.webp`).
 
