@@ -1543,9 +1543,9 @@ export default function Rita({ onEnviar, verPainel, cardapio }) {
             <div>
               {[0, 1].map((k) => (
                 <span key={k}>
-                  {FITA.map((f, i) => (
+                  {[...FITA, ...FITA, ...FITA, ...FITA].map((f, i) => (
                     <em
-                      key={f}
+                      key={i}
                       className="ri-cor"
                       style={{ animationDelay: `${i * -0.8}s` }}
                     >

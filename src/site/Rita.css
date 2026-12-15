@@ -498,7 +498,7 @@
 .ri-fita > div {
   display: flex;
   width: max-content;
-  animation: ri-corre 22s linear infinite;
+  animation: ri-corre 88s linear infinite;
 }
 .ri-fita em {
   display: flex;
