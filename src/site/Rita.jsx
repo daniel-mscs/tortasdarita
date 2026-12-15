@@ -1301,7 +1301,8 @@ export default function Rita({ onEnviar, verPainel, cardapio }) {
   const [aviso, setAviso] = useState('')
   const [slide, setSlide] = useState(0)
 
-  // Calda de chocolate estica enquanto a pessoa rola e volta quando para
+  // Calda de chocolate estica quando a pessoa desce, encolhe quando sobe
+  // e volta ao normal quando para
   useEffect(() => {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const raiz = document.documentElement
@@ -1311,10 +1312,15 @@ export default function Rita({ onEnviar, verPainel, cardapio }) {
     let solta
     const rolou = () => {
       const agora = performance.now()
-      const v = Math.abs(scrollY - y) / Math.max(16, agora - tempo)
+      const dy = scrollY - y
+      const v = Math.abs(dy) / Math.max(16, agora - tempo)
       y = scrollY
       tempo = agora
-      atual = Math.max(atual, 1 + Math.min(1.6, v * 1.6))
+      // descendo: escorre mais; subindo: o chocolate é puxado de volta
+      atual =
+        dy >= 0
+          ? Math.max(atual < 1 ? 1 : atual, 1 + Math.min(1.6, v * 1.6))
+          : Math.min(atual > 1 ? 1 : atual, 1 - Math.min(0.7, v * 0.9))
       raiz.style.setProperty('--ri-estica', atual.toFixed(2))
       clearTimeout(solta)
       solta = setTimeout(() => {
