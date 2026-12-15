@@ -518,16 +518,6 @@ function Encomenda({ inicio, onVoltar, onConfirmar }) {
               >
                 Entrar <ArrowRight size={15} />
               </button>
-              <span>
-                Na demo, entre com o CPF de exemplo:{' '}
-                <button
-                  type="button"
-                  className="ri-login__ex"
-                  onClick={() => setCpfLogin(CPF_EXEMPLO)}
-                >
-                  {CPF_EXEMPLO}
-                </button>
-              </span>
             </div>
           )}
           <button
@@ -797,9 +787,6 @@ function Encomenda({ inicio, onVoltar, onConfirmar }) {
             />
             Salvar meu cadastro pra próxima encomenda (entro só com o CPF)
           </label>
-          <p className="ag-aviso">
-            Pra testar, use o CPF 529.982.247-25 (é um CPF de exemplo).
-          </p>
         </div>
       )}
 

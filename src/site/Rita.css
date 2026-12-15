@@ -1190,14 +1190,6 @@
   font-weight: 700;
   text-align: left;
 }
-.ri-login__ex {
-  padding: 1px 6px;
-  border: 1px dashed var(--ri-rosa2);
-  border-radius: 6px;
-  background: #b12d630d;
-  color: var(--ri-rosa) !important;
-  font-weight: 800;
-}
 
 .ri-modelos {
   display: grid;
