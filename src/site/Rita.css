@@ -1080,6 +1080,44 @@
     800 13px 'Manrope',
     sans-serif;
 }
+/* Depois do Pix: cliente manda a mensagem pronta pra Rita */
+.ri-avisar {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  margin-top: 12px;
+  padding: 14px;
+  border: 1px dashed #1f9d5566;
+  border-radius: 16px;
+  background: #1f9d550d;
+  text-align: center;
+}
+.ri-avisar b {
+  font:
+    700 15px 'Playfair Display',
+    serif;
+}
+.ri-avisar span {
+  font-size: 11.5px;
+  color: var(--ri-tx2);
+}
+.ri-avisar .ri-zap {
+  margin-top: 8px;
+  text-decoration: none;
+}
+.ri-pulsa-zap {
+  animation: ri-zap-pulsa 1.8s ease-in-out infinite;
+}
+@keyframes ri-zap-pulsa {
+  50% {
+    box-shadow: 0 0 0 8px #1f9d5522;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ri-pulsa-zap {
+    animation: none;
+  }
+}
 .ri-aviso {
   position: sticky;
   bottom: 14px;

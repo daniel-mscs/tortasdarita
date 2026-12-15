@@ -336,6 +336,21 @@ function Escorre({ extra = '' }) {
   )
 }
 
+// WhatsApp da Rita e a mensagem que o cliente manda depois de pagar o sinal
+const ZAP_RITA = '5555996269461'
+function mensagemPago(p) {
+  const linhas = [
+    `Oi, Rita! Aqui é ${p.completo}. 🎂`,
+    'Fiz minha encomenda pelo site e já paguei o sinal no Pix.',
+    '',
+    `Torta: ${p.titulo}`,
+    `Massa e recheio: ${p.detalhe.split(' · ')[0]}`,
+  ]
+  if (p.tema) linhas.push(`Tema: ${p.tema}`)
+  linhas.push(`Retirada: ${p.quando}`)
+  return `https://wa.me/${ZAP_RITA}?text=${encodeURIComponent(linhas.join('\n'))}`
+}
+
 // Única cliente cadastrada na demo: só esse CPF entra como "já sou cliente"
 const CPF_EXEMPLO = '529.982.247-25'
 
@@ -853,6 +868,7 @@ function Encomenda({ inicio, onVoltar, onConfirmar }) {
                   nome: dados.nome,
                   titulo: `${modeloNome} · ${t.tamanho}`,
                   detalhe: `${t.massa} com ${nomesRecheio.toLowerCase()} · aguardando sinal de 50%`,
+                  tema: t.tema.trim(),
                   quando,
                 })
               }
@@ -1193,6 +1209,23 @@ export default function Rita({ onEnviar, verPainel }) {
                   Rita.
                 </span>
               </div>
+            </div>
+          ) : null}
+          {pix === 'pago' ? (
+            <div className="ri-avisar">
+              <b>Agora, mande um oi pra Rita</b>
+              <span>
+                A mensagem já vai pronta com o resumo da sua torta. É por lá que
+                vocês combinam os detalhes.
+              </span>
+              <a
+                className="ri-zap ri-pulsa-zap"
+                href={mensagemPago(pedido)}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <MessageCircle size={18} /> Enviar mensagem pra Rita
+              </a>
             </div>
           ) : (
             <div className="ri-pix">
