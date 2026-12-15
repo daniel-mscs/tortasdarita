@@ -2070,3 +2070,94 @@
     stroke-dashoffset: 0;
   }
 }
+
+/* Recheio: cor do sabor, pulinho, cor enchendo o cartão e granulado */
+.ri-recheios button {
+  overflow: hidden;
+  isolation: isolate;
+}
+.ri-recheios button::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    100deg,
+    color-mix(in srgb, var(--sabor) 22%, #fff),
+    color-mix(in srgb, var(--sabor) 6%, #fff)
+  );
+  transform: scaleX(0);
+  transform-origin: 18px 50%;
+  border-radius: inherit;
+  transition: transform 0.45s cubic-bezier(0.3, 1, 0.4, 1);
+}
+.ri-recheios button.on::before {
+  transform: scaleX(1);
+}
+.ri-recheios button.on {
+  background: var(--ri-card);
+  animation: ri-pulinho 0.45s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+@keyframes ri-pulinho {
+  0% {
+    transform: scale(0.94);
+  }
+  60% {
+    transform: scale(1.04);
+  }
+  100% {
+    transform: none;
+  }
+}
+.ri-recheios__ok {
+  border-color: var(--sabor);
+  box-shadow: inset 0 0 0 3px #fff;
+  background: color-mix(in srgb, var(--sabor) 35%, #fff);
+}
+.ri-recheios button.on .ri-recheios__ok {
+  border-color: var(--ri-rosa);
+  background: var(--ri-rosa);
+  box-shadow: none;
+  animation: ri-pulinho 0.4s cubic-bezier(0.3, 1.8, 0.5, 1);
+}
+.ri-estouro {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  pointer-events: none;
+}
+.ri-estouro i {
+  position: absolute;
+  width: 3px;
+  height: 7px;
+  margin: -3.5px 0 0 -1.5px;
+  border-radius: 2px;
+  background: var(--sabor);
+  opacity: 0;
+  animation: ri-espirra 0.6s ease-out forwards;
+}
+.ri-estouro i:nth-child(odd) {
+  background: var(--ri-rosa2);
+}
+@keyframes ri-espirra {
+  0% {
+    opacity: 1;
+    transform: rotate(var(--a)) translateY(0) scale(0.6);
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--a)) translateY(calc(var(--d) * -1)) scale(1)
+      rotate(40deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ri-recheios button.on,
+  .ri-recheios button.on .ri-recheios__ok {
+    animation: none;
+  }
+  .ri-recheios button::before {
+    transition: none;
+  }
+  .ri-estouro {
+    display: none;
+  }
+}

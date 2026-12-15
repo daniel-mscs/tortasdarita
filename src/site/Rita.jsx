@@ -358,6 +358,22 @@ function TortaDeCima({ formato, tam }) {
   )
 }
 
+// Cor de cada recheio pelo nome (vale pros que a Rita criar no painel)
+function corRecheio(n) {
+  const cores = [
+    [/morang|framb|frut.*verm|cereja/i, '#e0435e'],
+    [/brigadeir|chocolat|prest|cacau|nutel|trufa/i, '#6b3a2a'],
+    [/doce de leite|caramel|paçoc|amendo/i, '#c98a3e'],
+    [/nozes|castanh|nozes/i, '#a0714f'],
+    [/abacax|maracuj|limã|limao/i, '#f2c23a'],
+    [/coco|ninho|leite|branc|baunilh/i, '#efd9b4'],
+    [/uva|amora|mirtil/i, '#7d3a8c'],
+  ]
+  return (cores.find(([r]) => r.test(n)) || [0, '#f08db4'])[1]
+}
+// Granulado que espirra quando escolhe o recheio
+const ESTOURO = [0, 45, 90, 135, 180, 225, 270, 315]
+
 // Cor da massa pelo nome (a Rita pode criar outras no painel)
 function corMassa(n) {
   if (/mescl|marm/i.test(n)) return 'mesclada'
@@ -809,9 +825,23 @@ function Encomenda({ inicio, cardapio, onVoltar, onConfirmar }) {
                   className={on ? 'on' : ''}
                   aria-pressed={on}
                   onClick={() => recheio(r.n)}
+                  style={{ '--sabor': corRecheio(r.n) }}
                 >
                   <span className="ri-recheios__ok" aria-hidden="true">
                     {on && <Check size={12} strokeWidth={3} />}
+                    {on && (
+                      <span className="ri-estouro">
+                        {ESTOURO.map((a, i) => (
+                          <i
+                            key={a}
+                            style={{
+                              '--a': `${a}deg`,
+                              '--d': `${i % 2 ? 26 : 34}px`,
+                            }}
+                          />
+                        ))}
+                      </span>
+                    )}
                   </span>
                   <b>{r.n}</b>
                   {r.d && <small>{r.d}</small>}
