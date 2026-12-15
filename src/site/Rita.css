@@ -1137,6 +1137,29 @@
 .ri-login > span {
   font-size: 10.5px;
 }
+.ri-login .ri-bt:disabled {
+  opacity: 0.45;
+  animation: none;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+.ri-login__erro {
+  width: 100%;
+  margin-top: -4px;
+  color: #c0392b;
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 700;
+  text-align: left;
+}
+.ri-login__ex {
+  padding: 1px 6px;
+  border: 1px dashed var(--ri-rosa2);
+  border-radius: 6px;
+  background: #b12d630d;
+  color: var(--ri-rosa) !important;
+  font-weight: 800;
+}
 
 .ri-modelos {
   display: grid;

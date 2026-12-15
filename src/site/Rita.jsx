@@ -336,6 +336,9 @@ function Escorre({ extra = '' }) {
   )
 }
 
+// Única cliente cadastrada na demo: só esse CPF entra como "já sou cliente"
+const CPF_EXEMPLO = '529.982.247-25'
+
 // Encomenda em etapas: como continuar → torta → data → dados → revisão
 function Encomenda({ inicio, onVoltar, onConfirmar }) {
   const [passo, setPasso] = useState(0)
@@ -479,13 +482,20 @@ function Encomenda({ inicio, onVoltar, onConfirmar }) {
                   onChange={(e) => setCpfLogin(mascaraCpf(e.target.value))}
                 />
               </label>
+              {cpfLogin.length === 14 && cpfLogin !== CPF_EXEMPLO && (
+                <em className="ri-login__erro" role="alert">
+                  CPF não encontrado. Confira os números ou faça a sua primeira
+                  encomenda.
+                </em>
+              )}
               <button
                 className="ri-bt ri-bt--p"
+                disabled={cpfLogin !== CPF_EXEMPLO}
                 onClick={() => {
                   setLogin(true)
                   setDados({
                     nome: 'Fernanda Rocha Pereira',
-                    cpf: '529.982.247-25',
+                    cpf: CPF_EXEMPLO,
                     fone: '(55) 99812-3344',
                   })
                   vai(1)
@@ -493,7 +503,16 @@ function Encomenda({ inicio, onVoltar, onConfirmar }) {
               >
                 Entrar <ArrowRight size={15} />
               </button>
-              <span>Na demo, qualquer CPF entra como cliente de exemplo.</span>
+              <span>
+                Na demo, entre com o CPF de exemplo:{' '}
+                <button
+                  type="button"
+                  className="ri-login__ex"
+                  onClick={() => setCpfLogin(CPF_EXEMPLO)}
+                >
+                  {CPF_EXEMPLO}
+                </button>
+              </span>
             </div>
           )}
           <button
