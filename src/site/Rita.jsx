@@ -1301,8 +1301,8 @@ export default function Rita({ onEnviar, verPainel, cardapio }) {
   const [aviso, setAviso] = useState('')
   const [slide, setSlide] = useState(0)
 
-  // Calda de chocolate estica quando a pessoa desce, encolhe quando sobe
-  // e volta ao normal quando para
+  // Calda de chocolate estica enquanto a pessoa rola (descendo os pingos
+  // caem, subindo eles vão pra cima) e volta ao normal quando para
   useEffect(() => {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const raiz = document.documentElement
@@ -1310,29 +1310,33 @@ export default function Rita({ onEnviar, verPainel, cardapio }) {
     let tempo = performance.now()
     let atual = 1
     let solta
+    let volta
     const rolou = () => {
       const agora = performance.now()
       const dy = scrollY - y
       const v = Math.abs(dy) / Math.max(16, agora - tempo)
       y = scrollY
       tempo = agora
-      // descendo: escorre mais; subindo: o chocolate é puxado de volta
-      atual =
-        dy >= 0
-          ? Math.max(atual < 1 ? 1 : atual, 1 + Math.min(1.6, v * 1.6))
-          : Math.min(atual > 1 ? 1 : atual, 1 - Math.min(0.7, v * 0.9))
+      // a calda estica nas duas direções; subindo, os pingos vão pra cima
+      atual = Math.max(atual, 1 + Math.min(1.6, v * 1.6))
+      if (dy) raiz.style.setProperty('--ri-dir', dy > 0 ? '1' : '-1')
       raiz.style.setProperty('--ri-estica', atual.toFixed(2))
       clearTimeout(solta)
+      clearTimeout(volta)
       solta = setTimeout(() => {
         atual = 1
         raiz.style.setProperty('--ri-estica', '1')
       }, 180)
+      // parado um tempinho, os pingos voltam a cair
+      volta = setTimeout(() => raiz.style.setProperty('--ri-dir', '1'), 1500)
     }
     addEventListener('scroll', rolou, { passive: true })
     return () => {
       removeEventListener('scroll', rolou)
       clearTimeout(solta)
+      clearTimeout(volta)
       raiz.style.removeProperty('--ri-estica')
+      raiz.style.removeProperty('--ri-dir')
     }
   }, [])
 
