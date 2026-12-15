@@ -1,0 +1,141 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  touch-action: manipulation;
+  overflow-x: clip;
+}
+body {
+  margin: 0;
+  background: #fff7f1;
+  font-family: "Manrope", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+img {
+  max-width: 100%;
+  display: block;
+}
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+/* O site e o painel usam container queries com o nome "app" */
+.app {
+  container: app / inline-size;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.carregando {
+  min-height: 100vh;
+  display: grid;
+  place-content: center;
+  color: #7a605c;
+}
+
+/* Voltar do painel pro site */
+.volta {
+  position: fixed;
+  z-index: 30;
+  right: 12px;
+  bottom: 12px;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: #3b2421;
+  color: #fff !important;
+  font:
+    700 13px "Manrope",
+    sans-serif;
+  box-shadow: 0 6px 18px #0004;
+}
+
+/* Botão "ver como a Rita recebe" depois da encomenda */
+.demo-chama {
+  display: block;
+  width: 100%;
+  margin-top: 14px;
+  padding: 13px;
+  border-radius: 12px;
+  border: 1px solid #b12d6388;
+  background: #fff;
+  color: #b12d63;
+  font:
+    700 13px "Manrope",
+    sans-serif;
+  animation: chama 1.6s ease-in-out infinite;
+}
+@keyframes chama {
+  50% {
+    box-shadow: 0 0 22px #b12d6355;
+  }
+}
+
+/* Notificação de encomenda nova */
+.push {
+  position: fixed;
+  z-index: 40;
+  top: 12px;
+  left: 12px;
+  right: 12px;
+  max-width: 380px;
+  margin: 0 auto;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 18px;
+  background: #26242bee;
+  color: #fff !important;
+  text-align: left;
+  font:
+    500 12px/1.35 "Manrope",
+    sans-serif;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 10px 30px #0006;
+  opacity: 0;
+  transform: translateY(-20px);
+  pointer-events: none;
+  transition:
+    opacity 0.3s,
+    transform 0.3s;
+}
+.push.on {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+.push b {
+  display: block;
+  font-size: 12px;
+}
+.push small {
+  margin-left: auto;
+  align-self: flex-start;
+  color: #aaa;
+  font-size: 10px;
+}
+.push__ic {
+  width: 30px;
+  height: 30px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  background: #b12d63;
+  font-size: 15px;
+}
+@media (min-width: 700px) {
+  .push {
+    left: auto;
+    right: 16px;
+    margin: 0;
+    width: 340px;
+  }
+}

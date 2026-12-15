@@ -1,0 +1,1572 @@
+/* Demo privada: Tortas da Rita (creme, framboesa e chocolate, Playfair + letra de mão) */
+.ri {
+  --ri-bg: #fff7f1;
+  --ri-card: #ffffff;
+  --ri-linha: #f1dcdf;
+  --ri-rosa: #b12d63; /* texto e botões */
+  --ri-rosa2: #f08db4; /* detalhes */
+  --ri-verde: #6aa84f;
+  --ri-ouro: #c79b4a;
+  --ri-tx: #3b2421;
+  --ri-choco: #4a2a20; /* chocolate */
+  --ri-choco2: #2f1912;
+  --ri-tx2: #7a605c;
+  --ag-bg: var(--ri-bg);
+  --ag-card: var(--ri-card);
+  --ag-linha: var(--ri-linha);
+  --ag-cor: var(--ri-rosa);
+  --ag-ink: #ffffff;
+  --ag-tx: var(--ri-tx);
+  --ag-tx2: var(--ri-tx2);
+  --ag-titulo: "Playfair Display";
+  --ag-raio: 18px;
+  --ag-avatar-raio: 50%;
+  --ag-ok-tx: #15803d;
+  --ag-alerta-tx: #92400e;
+  --ag-pulsa-mix: var(--ri-rosa2);
+  --rl-trilho: #b12d631f;
+  position: relative;
+  min-height: 100%;
+  /* granulado de confeito bem leve no fundo */
+  background:
+    radial-gradient(circle at 20% 30%, #f08db422 2px, transparent 2.5px) 0 0 /
+      46px 46px,
+    radial-gradient(circle at 70% 75%, #c79b4a22 2px, transparent 2.5px) 0 0 /
+      52px 52px,
+    radial-gradient(ellipse at 45% 55%, #6b3a2a26 1.5px 3.5px, transparent 4px)
+      13px 21px / 58px 58px,
+    var(--ri-bg);
+  color: var(--ri-tx);
+  font-family: "Manrope", sans-serif;
+}
+.ri--centro {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 14px;
+  padding: 70px 16px 20px;
+}
+
+/* Marca: "R" em selo + nome em Playfair */
+.ri-marca {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+.ri-marca > i {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--ri-rosa);
+  color: #fff;
+  font:
+    italic 600 21px "Playfair Display",
+    serif;
+  box-shadow:
+    0 0 0 2px var(--ri-bg),
+    0 0 0 3.5px var(--ri-ouro);
+}
+.ri-marca > span {
+  display: grid;
+  line-height: 1.1;
+  min-width: 0;
+}
+.ri-marca b {
+  font:
+    700 16px "Playfair Display",
+    serif;
+  white-space: nowrap;
+}
+.ri-marca small {
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--ri-tx2);
+  white-space: nowrap;
+}
+
+.ri-topo {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 40px 14px 10px;
+  background: #fff7f1f0;
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--ri-linha);
+}
+.ri-aberta {
+  flex: none;
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 9px;
+  border-radius: 999px;
+  background: #6aa84f1c;
+  color: #3f7a2a;
+  font-style: normal;
+  font-size: 9px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.ri-aberta i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: ri-pisca 1.4s infinite;
+}
+@keyframes ri-pisca {
+  50% {
+    opacity: 0.3;
+  }
+}
+
+/* Hero: torta num arco com selo dos 12 anos */
+.ri-hero {
+  padding: 22px 18px 26px;
+}
+.ri-arco {
+  position: relative;
+  width: min(270px, 78cqw);
+  margin: 0 auto 26px;
+}
+.ri-arco video,
+.ri-slide {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  border-radius: 999px 999px 26px 26px;
+  box-shadow: 0 24px 46px -22px #b12d6388;
+}
+.ri-arco::before {
+  content: "";
+  position: absolute;
+  inset: -9px;
+  border: 1.5px dashed var(--ri-rosa2);
+  border-radius: 999px 999px 32px 32px;
+  animation: ri-respira 4s ease-in-out infinite;
+}
+@keyframes ri-respira {
+  50% {
+    inset: -13px;
+    opacity: 0.6;
+  }
+}
+.ri-selo {
+  position: absolute;
+  left: -16px;
+  bottom: 34px;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  background: var(--ri-tx);
+  color: #ffe9d6;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  line-height: 1;
+  box-shadow:
+    0 0 0 4px var(--ri-bg),
+    0 0 0 5.5px var(--ri-ouro);
+  animation: ri-balanca 5s ease-in-out infinite;
+}
+.ri-selo b {
+  font:
+    700 32px "Playfair Display",
+    serif;
+  letter-spacing: 0;
+  color: #fff;
+}
+@keyframes ri-balanca {
+  50% {
+    transform: rotate(-8deg) translateY(-3px);
+  }
+}
+.ri-bilhete {
+  position: absolute;
+  right: -12px;
+  top: 30px;
+  padding: 7px 12px 6px;
+  background: #fffdf6;
+  border-radius: 4px;
+  box-shadow: 0 6px 14px -6px #3b242155;
+  font:
+    600 18px "Caveat",
+    cursive;
+  color: var(--ri-rosa);
+  transform: rotate(5deg);
+  white-space: nowrap;
+}
+.ri-bilhete::before {
+  content: "";
+  position: absolute;
+  top: -7px;
+  left: 50%;
+  width: 34px;
+  height: 13px;
+  margin-left: -17px;
+  background: #f08db466;
+  transform: rotate(-4deg);
+}
+
+.ri-hero__txt {
+  text-align: center;
+}
+.ri-pre {
+  margin: 0;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--ri-tx2);
+}
+.ri-hero h2 {
+  display: grid;
+  margin: 6px 0 10px;
+  font:
+    700 min(34px, 9.4cqw) / 1.12 "Playfair Display",
+    serif;
+}
+.ri-hero h2 > span:first-child {
+  display: block;
+}
+/* a palavra que troca fica sempre na 2ª linha, com altura reservada:
+   o texto de baixo não pula quando ela muda */
+.ri-troca {
+  display: block;
+  justify-self: center;
+  min-height: 1.15em;
+  white-space: nowrap;
+  font-style: italic;
+  font-weight: 600;
+  background: linear-gradient(
+      90deg,
+      var(--ri-rosa),
+      var(--ri-rosa2),
+      var(--ri-ouro),
+      var(--ri-rosa)
+    )
+    0 0 / 300% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation:
+    ri-entra 0.6s cubic-bezier(0.2, 1.3, 0.4, 1),
+    ri-flui 4s linear infinite;
+}
+@keyframes ri-entra {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.96);
+    filter: blur(5px);
+  }
+}
+@keyframes ri-flui {
+  to {
+    background-position: 300% center;
+  }
+}
+.ri-lead {
+  max-width: 440px;
+  margin: 0 auto 18px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--ri-tx2);
+}
+
+.ri-bt {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 18px;
+  border: 1.5px solid var(--ri-rosa);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ri-rosa);
+  font:
+    800 13px "Manrope",
+    sans-serif;
+  white-space: nowrap;
+}
+.ri-bt--p {
+  max-width: 100%;
+  padding: 15px clamp(16px, 6cqw, 26px);
+  font-size: clamp(13px, 4cqw, 15px);
+  white-space: normal;
+  text-align: center;
+  border: 0;
+  background: linear-gradient(
+      110deg,
+      var(--ri-rosa),
+      #d6578b,
+      var(--ri-choco),
+      #7a3b2c,
+      var(--ri-rosa)
+    )
+    0 0 / 300% 100%;
+  color: #fff;
+  box-shadow: 0 12px 26px -12px #b12d63cc;
+  animation:
+    ri-bt-cor 6s linear infinite,
+    ri-bt-pulsa 2.2s ease-in-out infinite;
+}
+@keyframes ri-bt-cor {
+  to {
+    background-position: 300% 0;
+  }
+}
+@keyframes ri-bt-pulsa {
+  50% {
+    transform: scale(1.04);
+    box-shadow:
+      0 16px 34px -10px #4a2a20aa,
+      0 0 0 6px #b12d6318;
+  }
+}
+/* no celular o botão do topo ocupa a largura toda */
+.ri-hero .ri-bt--p {
+  width: 100%;
+  max-width: 380px;
+  white-space: nowrap;
+}
+.ri-bt:active {
+  transform: scale(0.97);
+}
+
+/* fotos do topo trocando com fade (a primeira segura a altura) */
+.ri-arco {
+  display: grid;
+}
+.ri-slide {
+  grid-area: 1 / 1;
+  opacity: 0;
+  transform: scale(1.06);
+  transition:
+    opacity 1s,
+    transform 3.6s ease-out;
+}
+.ri-slide.on {
+  opacity: 1;
+  transform: none;
+}
+.ri-slide--rita {
+  object-position: center 25%;
+}
+
+/* Fita de palavras correndo */
+.ri-fita {
+  overflow: hidden;
+  padding: 11px 0;
+  background: var(--ri-tx);
+  color: #ffe9d6;
+  transform: rotate(-1.5deg);
+  margin: 6px -6px 10px;
+}
+.ri-fita > div {
+  display: flex;
+  width: max-content;
+  animation: ri-corre 22s linear infinite;
+}
+.ri-fita em {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-style: inherit;
+}
+.ri-fita span {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-right: 14px;
+  font:
+    italic 600 15px "Playfair Display",
+    serif;
+  white-space: nowrap;
+}
+.ri-fita i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ri-rosa2);
+}
+@keyframes ri-corre {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* Títulos */
+.ri-tit {
+  margin: 0;
+  font:
+    700 22px "Playfair Display",
+    serif;
+  color: var(--ri-tx);
+}
+.ri-tit em {
+  font-style: italic;
+  font-weight: 600;
+}
+.ri-bloco {
+  padding: 26px 16px 0;
+}
+
+/* Galeria das tortas */
+.ri-sub {
+  margin: 4px 0 12px;
+  font-size: 12px;
+  color: var(--ri-tx2);
+}
+
+/* Cardápio: busca, categorias e carrossel */
+.ri-cardapio > .ri-tit,
+.ri-cardapio > .ri-sub {
+  text-align: center;
+}
+.ri-busca {
+  max-width: 460px;
+  margin: 0 auto 12px;
+}
+.ri-busca label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 6px 5px 5px;
+  border: 1.5px solid var(--ri-linha);
+  border-radius: 999px;
+  background: var(--ri-card);
+  box-shadow: 0 10px 24px -16px #3b242166;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+.ri-busca label:focus-within {
+  border-color: var(--ri-rosa);
+  box-shadow:
+    0 0 0 4px #b12d631f,
+    0 10px 24px -16px #3b242166;
+}
+.ri-busca__ic {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--ri-rosa), var(--ri-choco));
+  color: #fff;
+}
+.ri-busca input {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 0;
+  border: 0;
+  background: none;
+  color: var(--ri-tx);
+  font:
+    500 16px "Manrope",
+    sans-serif;
+  outline: 0;
+}
+.ri-busca input::-webkit-search-cancel-button {
+  display: none;
+}
+.ri-busca input::placeholder {
+  color: #a8918c;
+}
+.ri-busca__limpa {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: #b12d6314;
+  color: var(--ri-rosa);
+}
+.ri-busca__info {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 4px 6px;
+  margin: 8px 0 0;
+  font-size: 11.5px;
+  color: var(--ri-tx2);
+}
+.ri-busca__info b {
+  color: var(--ri-rosa);
+}
+.ri-busca__info button {
+  padding: 3px 9px;
+  border: 1px dashed #b12d6355;
+  border-radius: 999px;
+  background: none;
+  color: var(--ri-rosa);
+  font:
+    700 11px "Manrope",
+    sans-serif;
+}
+.ri-cats {
+  justify-content: center;
+  margin-bottom: 4px;
+}
+.ri-carro {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  margin: 0 -16px;
+  padding: 10px 16px 14px;
+  scroll-padding-inline: 16px;
+}
+.ri-carro::-webkit-scrollbar {
+  display: none;
+}
+.ri-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 74%;
+  height: 320px;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 24px;
+  background: var(--ri-card);
+  text-align: left;
+  scroll-snap-align: center;
+  box-shadow: 0 16px 30px -18px #3b242177;
+  transition: transform 0.4s;
+}
+.ri-card img {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition:
+    transform 0.6s,
+    filter 0.6s;
+}
+.ri-card__cat {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #3b2421cc;
+  color: #fff;
+  font-style: normal;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+/* nome embaixo da foto (não cobre o bolo) */
+.ri-card > span {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 0 8px;
+  padding: 9px 12px 10px;
+  background: var(--ri-card);
+  color: var(--ri-tx);
+}
+.ri-card b {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font:
+    700 14.5px "Playfair Display",
+    serif;
+}
+.ri-card small {
+  grid-column: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 10px;
+  line-height: 1.3;
+  color: var(--ri-tx2);
+}
+.ri-card i {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 7px 10px;
+  border-radius: 999px;
+  background: #b12d6314;
+  font-style: normal;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--ri-rosa);
+}
+
+/* Fatia de verdade (recortada da foto do Flow) entrando no cantinho */
+.ri-card .ri-card__fatia {
+  position: absolute;
+  right: -4px;
+  top: 40px;
+  width: 52%;
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 14px 14px #3b242177);
+  opacity: 0;
+  transform: translate(40%, -10%) rotate(14deg) scale(0.6);
+  transition:
+    opacity 0.35s,
+    transform 0.6s cubic-bezier(0.2, 1.4, 0.4, 1);
+  pointer-events: none;
+}
+.ri-card:hover .ri-card__fatia,
+.ri-card:focus-visible .ri-card__fatia {
+  opacity: 1;
+  transform: rotate(-3deg);
+}
+.ri-card:hover > img:first-child,
+.ri-card:focus-visible > img:first-child {
+  transform: scale(1.06);
+  filter: brightness(0.9);
+}
+/* no celular não tem mouse: a fatia aparece no card do meio do carrossel */
+@container app (max-width: 699px) {
+  .ri-card i {
+    padding: 8px;
+  }
+  .ri-card i span {
+    display: none;
+  }
+  .ri-card b {
+    font-size: 13px;
+  }
+  .ri-card--corta .ri-card__fatia {
+    opacity: 1;
+    transform: rotate(-3deg);
+  }
+  .ri-card--corta > img:first-child {
+    transform: scale(1.06);
+    filter: brightness(0.9);
+  }
+}
+
+.ri-espaco {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 6px;
+  padding: 22px;
+  border: 2px dashed #c79b4a88;
+  background: repeating-linear-gradient(
+    135deg,
+    #fffaf3 0 14px,
+    #fdf3e4 14px 28px
+  );
+  text-align: center;
+  box-shadow: none;
+}
+.ri-espaco svg {
+  color: var(--ri-ouro);
+}
+.ri-espaco small {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #c79b4a26;
+  color: #8a6420;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.ri-espaco p {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--ri-tx2);
+}
+.ri-pontos {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+}
+.ri-pontos button {
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: #b12d6333;
+  transition:
+    width 0.3s,
+    background 0.3s;
+}
+.ri-pontos button.on {
+  width: 22px;
+  background: var(--ri-rosa);
+}
+.ri-nada {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  padding: 24px 16px;
+  border: 1px dashed var(--ri-linha);
+  border-radius: 20px;
+  background: var(--ri-card);
+  text-align: center;
+}
+.ri-nada svg {
+  color: var(--ri-ouro);
+}
+.ri-nada p {
+  margin: 0 0 8px;
+  font-size: 12px;
+  color: var(--ri-tx2);
+}
+
+/* Como encomendar */
+.ri-passos {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: p;
+}
+.ri-passos li {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 1px 12px;
+  align-items: center;
+  padding: 13px 14px;
+  border: 1px solid var(--ri-linha);
+  border-radius: 18px;
+  background: var(--ri-card);
+}
+.ri-passos span {
+  grid-row: span 3;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  background: #b12d6314;
+  color: var(--ri-rosa);
+}
+.ri-passos small {
+  font:
+    600 15px "Caveat",
+    cursive;
+  color: var(--ri-ouro);
+  line-height: 1;
+}
+.ri-passos b {
+  font-size: 13.5px;
+}
+.ri-passos p {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--ri-tx2);
+}
+.ri-cartao {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 10px 2px 0;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--ri-tx2);
+}
+
+/* Bloco de chocolate com calda escorrendo */
+.ri-choco {
+  position: relative;
+  margin: 30px 0 46px;
+  padding: 30px 16px 26px;
+  border-radius: 30px 30px 0 0;
+  background:
+    radial-gradient(ellipse 90% 60% at 20% 0%, #6b3a2a, transparent 70%),
+    linear-gradient(var(--ri-choco), var(--ri-choco2));
+  color: #fbeee4;
+  --ag-cor: #f08db4;
+  --ag-pulsa-mix: #ffd9b0;
+}
+.ri-choco .ri-tit {
+  color: #fff4ea;
+}
+.ri-choco .ri-passos li {
+  border-color: #ffffff1a;
+  background: #ffffff0d;
+}
+.ri-choco .ri-passos span {
+  background: #f08db422;
+  color: #f6a8c8;
+}
+.ri-choco .ri-passos b {
+  color: #fff4ea;
+}
+.ri-choco .ri-passos p,
+.ri-choco .ri-cartao {
+  color: #e0c6b8;
+}
+.ri-choco .ri-passos small {
+  animation-name: ri-muda-escuro;
+}
+.ri-calda {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  display: flex;
+  height: 34px;
+  margin-top: -1px;
+  overflow: hidden;
+  fill: var(--ri-choco2);
+  filter: drop-shadow(0 4px 3px #2f191233);
+}
+/* a calda repete em vez de esticar: no celular 1 desenho, no computador vários */
+.ri-calda svg {
+  flex: 0 0 min(100%, 420px);
+  height: 100%;
+}
+
+/* Já é cliente */
+.ri-cliente {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 10px 12px;
+  align-items: start;
+  padding: 16px;
+  border-radius: 20px;
+  background: repeating-linear-gradient(#fffdf8 0 23px, #f1dcdf 23px 24px);
+  border: 1px solid var(--ri-linha);
+  box-shadow: inset 28px 0 0 -26px #f08db4;
+}
+.ri-cliente > svg {
+  color: var(--ri-rosa);
+  margin-top: 2px;
+}
+.ri-cliente b {
+  font:
+    700 16px "Playfair Display",
+    serif;
+}
+.ri-cliente p {
+  margin: 4px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ri-tx2);
+}
+.ri-cliente .ri-bt {
+  grid-column: 2;
+  justify-self: start;
+  background: var(--ri-card);
+}
+
+/* Fim */
+.ri-fim {
+  text-align: center;
+  padding-bottom: 6px;
+}
+.ri-mao {
+  margin: 0 0 8px;
+  font:
+    600 24px "Caveat",
+    cursive;
+  color: var(--ri-tx2);
+}
+.ri-zap {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 20px;
+  border: 0;
+  border-radius: 999px;
+  background: #1f9d55;
+  color: #fff;
+  font:
+    800 13px "Manrope",
+    sans-serif;
+}
+.ri-aviso {
+  position: sticky;
+  bottom: 14px;
+  z-index: 6;
+  width: fit-content;
+  max-width: calc(100% - 32px);
+  margin: 0 auto;
+  padding: 10px 16px;
+  border-radius: 14px;
+  background: var(--ri-tx);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+  animation: ri-entra 0.3s;
+}
+
+/* Encomenda (usa o kit de etapas) */
+.ri-enc .ag-cab h3 {
+  text-transform: none;
+  font-weight: 700;
+  font-size: 24px;
+  letter-spacing: 0;
+}
+.ri-enc .ag-cab h3 em {
+  font-style: italic;
+  font-weight: 600;
+}
+.ri-enc .ag-modo b {
+  text-transform: none;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.ri-enc .ag-bt {
+  font-weight: 700;
+  text-transform: none;
+  letter-spacing: 0.02em;
+  font-size: 16px;
+}
+.ri-enc .ag-cal__cab b {
+  text-transform: none;
+  font-weight: 700;
+}
+.ri-login {
+  gap: 10px;
+}
+.ri-login .ag-campo {
+  width: 100%;
+  margin: 4px 0 0;
+  text-align: left;
+}
+.ri-login .ri-bt {
+  width: 100%;
+}
+.ri-login > span {
+  font-size: 10.5px;
+}
+
+.ri-modelos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.ri-modelos button {
+  position: relative;
+  display: grid;
+  gap: 6px;
+  padding: 6px 6px 9px;
+  border: 1.5px solid var(--ri-linha);
+  border-radius: 16px;
+  background: var(--ri-card);
+  color: var(--ri-tx);
+  text-align: left;
+}
+.ri-modelos img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 11px;
+}
+.ri-modelos b {
+  padding: 0 4px;
+  font-size: 12px;
+  line-height: 1.2;
+}
+.ri-modelos i {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--ri-rosa);
+  color: #fff;
+}
+.ri-modelos button.on {
+  border-color: var(--ri-rosa);
+  box-shadow: 0 0 0 3px #b12d6322;
+}
+.ri-ideia {
+  grid-column: span 2;
+  place-items: center;
+  padding: 16px !important;
+  border-style: dashed !important;
+  text-align: center !important;
+}
+.ri-ideia svg {
+  color: var(--ri-ouro);
+}
+.ri-ideia small {
+  font-size: 10.5px;
+  color: var(--ri-tx2);
+}
+
+.ri-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+.ri-enc .ag-rot {
+  text-align: center;
+}
+.ri-esconde {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+/* Formato: o desenho com o nome dentro */
+.ri-formas {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.ri-formas button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 10px 6px;
+  border: 1px solid var(--ri-linha);
+  border-radius: 16px;
+  background: var(--ri-card);
+}
+.ri-formas svg {
+  width: 100%;
+  max-width: 120px;
+  overflow: visible;
+}
+.ri-formas svg > :first-child {
+  fill: #fdf0f4;
+  stroke: var(--ri-rosa2);
+  stroke-width: 2.5;
+  transition:
+    fill 0.25s,
+    stroke 0.25s;
+}
+.ri-formas text {
+  font:
+    italic 600 17px "Playfair Display",
+    serif;
+  fill: var(--ri-tx);
+  text-anchor: middle;
+  transition: fill 0.25s;
+}
+.ri-formas button.on {
+  border-color: var(--ri-rosa);
+  box-shadow: 0 0 0 3px #b12d6322;
+}
+.ri-formas button.on svg > :first-child {
+  fill: var(--ri-rosa);
+  stroke: var(--ri-rosa);
+}
+.ri-formas button.on text {
+  fill: #fff;
+}
+
+/* Recheio extra embaixo dos recheios */
+.ri-extra {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0 10px;
+  align-items: center;
+  width: 100%;
+  margin-top: 10px;
+  padding: 11px 14px;
+  border: 1.5px dashed var(--ri-ouro);
+  border-radius: 14px;
+  background: #fffaf0;
+  color: var(--ri-tx);
+  text-align: left;
+}
+.ri-extra > span {
+  grid-row: span 2;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #c79b4a26;
+  color: #8a6420;
+  font-weight: 800;
+  font-size: 16px;
+}
+.ri-extra b {
+  font-size: 12.5px;
+}
+.ri-extra small {
+  font-size: 10.5px;
+  color: var(--ri-tx2);
+}
+.ri-extra.on {
+  border-style: solid;
+  background: #fdf3e4;
+}
+.ri-extra.on > span {
+  background: var(--ri-ouro);
+  color: #fff;
+}
+.ri-chips button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 9px 14px;
+  border: 1px solid var(--ri-linha);
+  border-radius: 999px;
+  background: var(--ri-card);
+  color: var(--ri-tx);
+  font:
+    700 12.5px "Manrope",
+    sans-serif;
+}
+.ri-chips button.on {
+  background: var(--ri-rosa);
+  border-color: var(--ri-rosa);
+  color: #fff;
+}
+.ri-tam {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.ri-tam button {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 12px;
+  border: 1px solid var(--ri-linha);
+  border-radius: 14px;
+  background: var(--ri-card);
+  color: var(--ri-tx);
+  text-align: center;
+}
+.ri-tam b {
+  font:
+    700 15px "Playfair Display",
+    serif;
+}
+.ri-tam small {
+  font-size: 10.5px;
+  color: var(--ri-tx2);
+}
+.ri-tam button.on {
+  border-color: var(--ri-rosa);
+  background: #b12d630f;
+  box-shadow: inset 0 0 0 1px var(--ri-rosa);
+}
+.ri-tema {
+  margin-top: 16px;
+  text-align: center;
+}
+.ri-tema textarea {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid var(--ri-linha);
+  background: var(--ri-card);
+  color: var(--ri-tx);
+  font:
+    500 16px "Manrope",
+    sans-serif;
+  letter-spacing: 0;
+  text-transform: none;
+  resize: vertical;
+}
+.ri-tema textarea:focus {
+  outline: 0;
+  border-color: var(--ri-rosa);
+}
+
+.ri-enc .ag-cal__grade button.ri-cheio {
+  opacity: 1;
+  color: #b12d6377;
+  text-decoration: line-through;
+  background: repeating-linear-gradient(
+    -45deg,
+    transparent 0 4px,
+    #f08db422 4px 6px
+  );
+}
+.ri-legenda {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 8px 2px 0;
+  font-size: 10.5px;
+  color: var(--ri-tx2);
+}
+.ri-legenda i {
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  background: repeating-linear-gradient(
+    -45deg,
+    transparent 0 3px,
+    #f08db466 3px 5px
+  );
+  border: 1px solid var(--ri-linha);
+}
+.ri-salvar {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin: 4px 0 12px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.4;
+  cursor: pointer;
+}
+.ri-salvar input {
+  flex: none;
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  accent-color: var(--ri-rosa);
+}
+
+/* Confirmação com o sinal de 50% no Pix */
+.ri-ticket {
+  padding: 22px 18px 18px;
+  border: 1px solid var(--ri-linha);
+  border-radius: 24px;
+  background: var(--ri-card);
+  text-align: center;
+  box-shadow: 0 20px 40px -24px #b12d6388;
+  animation: ri-entra 0.5s;
+}
+.ri-ticket > small {
+  display: block;
+  margin-top: 16px;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  color: #3f7a2a;
+}
+.ri-ticket h3 {
+  margin: 4px 0 10px;
+  font:
+    700 26px "Playfair Display",
+    serif;
+}
+.ri-ticket dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 12px;
+  margin: 0 0 12px;
+  padding: 12px 0;
+  border-block: 1px dashed var(--ri-linha);
+  font-size: 12px;
+  text-align: left;
+}
+.ri-ticket dt {
+  color: var(--ri-tx2);
+}
+.ri-ticket dd {
+  margin: 0;
+  text-align: right;
+  font-weight: 800;
+}
+.ri-ticket > p {
+  margin: 12px 0 0;
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--ri-tx2);
+}
+.ri-pix {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 16px;
+  background: #fdf0f4;
+  text-align: left;
+}
+.ri-pix > div {
+  flex: 1 1 150px;
+}
+.ri-pix > svg {
+  flex: none;
+}
+.ri-pix b {
+  display: block;
+  font-size: 13px;
+}
+.ri-pix span {
+  display: block;
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--ri-tx2);
+}
+.ri-pix button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 8px;
+  padding: 7px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ri-rosa);
+  color: #fff;
+  font:
+    800 11px "Manrope",
+    sans-serif;
+  white-space: nowrap;
+}
+
+/* celular estreito: a etiqueta encolhe pra não encostar no nome */
+@container app (max-width: 380px) {
+  .ri-aberta span {
+    display: none;
+  }
+  .ri-marca b {
+    font-size: 15px;
+  }
+  .ri-card {
+    flex-basis: 78%;
+    height: 300px;
+  }
+}
+
+/* Palavras que trocam de cor sozinhas (framboesa → dourado → verde) */
+.ri-cor {
+  font-style: inherit;
+  animation: ri-muda 4s ease-in-out infinite;
+}
+@keyframes ri-muda {
+  0%,
+  100% {
+    color: var(--ri-rosa);
+  }
+  33% {
+    color: #a87a26;
+  }
+  66% {
+    color: #6b3a2a;
+  }
+}
+.ri-lead .ri-cor,
+.ri-pre .ri-cor {
+  font-weight: 800;
+}
+.ri-fita .ri-cor {
+  animation-name: ri-muda-escuro;
+}
+@keyframes ri-muda-escuro {
+  0%,
+  100% {
+    color: #ffe9d6;
+  }
+  33% {
+    color: var(--ri-rosa2);
+  }
+  66% {
+    color: #e9c27a;
+  }
+}
+.ri-selo b {
+  animation: ri-muda-escuro 4s ease-in-out infinite;
+}
+.ri-ticket h3 em,
+.ri-cliente b em,
+.ri-mao em {
+  font-style: inherit;
+}
+.ri-mao .ag-pulsa {
+  font-size: 28px;
+}
+
+/* Pix automático */
+.ri-pix__bts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.ri-pix__bts .ri-pix__sim {
+  border: 1.5px dashed var(--ri-rosa);
+  background: transparent;
+  color: var(--ri-rosa);
+}
+.ri-pix__bts button:disabled {
+  opacity: 0.5;
+}
+.ri-gira {
+  animation: ri-pulsa-qr 0.9s ease-in-out infinite;
+}
+@keyframes ri-pulsa-qr {
+  50% {
+    transform: scale(0.9);
+    opacity: 0.5;
+  }
+}
+.ri-pix--ok {
+  background: #e9f6e3;
+  animation: ri-entra 0.5s;
+}
+.ri-pix--ok b em {
+  display: block;
+  font-style: normal;
+}
+.ri-pix .ri-ok {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: #2f9e44;
+  color: #fff;
+  box-shadow: 0 0 0 6px #2f9e4433;
+  animation: ri-pop 0.6s cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+@keyframes ri-pop {
+  from {
+    transform: scale(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ri-bt--p,
+  .ri-cor,
+  .ri-selo b,
+  .ri-card img,
+  .ri-slide,
+  .ri-gira,
+  .ri-ok,
+  .ri-arco::before,
+  .ri-selo,
+  .ri-troca,
+  .ri-aberta i,
+  .ri-fita > div {
+    animation: none;
+  }
+}
+
+@container app (min-width: 700px) {
+  .ri-topo {
+    padding: 14px 32px;
+  }
+  .ri-hero {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0 56px;
+    align-items: center;
+    padding: 50px 64px 40px;
+  }
+  .ri-arco {
+    order: 2;
+    width: 300px;
+    margin: 0 20px 0 0;
+  }
+  .ri-hero__txt {
+    text-align: left;
+  }
+  .ri-hero h2 {
+    font-size: 52px;
+  }
+  .ri-troca {
+    justify-self: start;
+  }
+  .ri-lead {
+    margin-left: 0;
+    font-size: 15px;
+  }
+  .ri-bloco {
+    padding: 36px 64px 0;
+  }
+  .ri-choco {
+    margin: 40px 0 56px;
+    padding: 40px 64px 34px;
+  }
+  .ri-calda {
+    height: 46px;
+  }
+  .ri-passos {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .ri-passos li {
+    grid-template-columns: 1fr;
+    align-content: start;
+    gap: 4px;
+    padding: 16px;
+  }
+  .ri-passos span {
+    grid-row: auto;
+    margin-bottom: 6px;
+  }
+  .ri-carro {
+    padding-inline: 64px;
+    scroll-padding-inline: 64px;
+    margin-inline: -64px;
+  }
+  .ri-card {
+    flex-basis: 270px;
+    height: 380px;
+  }
+  .ri-busca {
+    max-width: 420px;
+  }
+  .ri-cliente {
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    padding: 20px 24px;
+  }
+  .ri-cliente .ri-bt {
+    grid-column: auto;
+  }
+  .ri-modelos {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .ri-ideia {
+    grid-column: span 4;
+  }
+  .ri-tam {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .ri-formas {
+    max-width: 460px;
+    margin: 0 auto;
+  }
+  .ri-tam--2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ri--centro {
+    align-items: center;
+  }
+  .ri-ticket,
+  .ri--centro .demo-chama {
+    width: 420px;
+  }
+}
