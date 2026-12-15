@@ -112,13 +112,17 @@ const GOTAS = [
   [96, 6, 14],
   [40, 10, 26],
 ]
-const CALDA =
-  'M0 0H400V10' +
+// faixa de cima com 10 de altura (b); a calda fina (b = 2) é a que brota
+// pra cima no bloco de chocolate, sem virar um degrau grosso
+const caldaCom = (b) =>
+  `M0 0H400V${b}` +
   GOTAS.map(
     ([x, w, l]) =>
-      `L${x + w} 10C${x + w} ${10 + l * 0.6} ${x + w * 0.9} ${10 + l} ${x} ${10 + l}C${x - w * 0.9} ${10 + l} ${x - w} ${10 + l * 0.6} ${x - w} 10`,
+      `L${x + w} ${b}C${x + w} ${b + l * 0.6} ${x + w * 0.9} ${b + l} ${x} ${b + l}C${x - w * 0.9} ${b + l} ${x - w} ${b + l * 0.6} ${x - w} ${b}`,
   ).join('') +
-  'L0 10Z'
+  `L0 ${b}Z`
+const CALDA = caldaCom(10)
+const CALDA_FINA = caldaCom(2)
 // Tamanho pelo número de fatias (a Rita muda no painel)
 const legendaTam = (tams, i) =>
   i === tams.length - 1 && tams.length > 1
@@ -488,13 +492,13 @@ const BRILHOS = GOTAS.map(([x, w, l]) => [
   w * 0.22,
   l * 0.2,
 ])
-function Escorre({ extra = '' }) {
+function Escorre({ extra = '', fina = false }) {
   return (
     <div className={`ri-escorre ${extra}`} aria-hidden="true">
       {[0, 1, 2, 3].map((k) => (
         <span key={k}>
           <svg viewBox="0 0 400 40" preserveAspectRatio="none">
-            <path d={CALDA} />
+            <path d={fina ? CALDA_FINA : CALDA} />
             {BRILHOS.map(([x, y, rx, ry]) => (
               <ellipse key={x} cx={x} cy={y} rx={rx} ry={ry} />
             ))}
@@ -1317,18 +1321,25 @@ export default function Rita({ onEnviar, verPainel, cardapio }) {
       const v = Math.abs(dy) / Math.max(16, agora - tempo)
       y = scrollY
       tempo = agora
-      // a calda estica nas duas direções; subindo, os pingos vão pra cima
+      // descendo a calda escorre pra baixo; subindo ela vira e escorre
+      // pra cima (a calda e os pingos)
+      if (dy) {
+        const dir = dy > 0 ? '1' : '-1'
+        if (raiz.style.getPropertyValue('--ri-dir') !== dir) atual = 1
+        raiz.style.setProperty('--ri-dir', dir)
+        raiz.style.setProperty('--ri-pingo', dir)
+      }
       atual = Math.max(atual, 1 + Math.min(1.6, v * 1.6))
-      if (dy) raiz.style.setProperty('--ri-dir', dy > 0 ? '1' : '-1')
       raiz.style.setProperty('--ri-estica', atual.toFixed(2))
       clearTimeout(solta)
       clearTimeout(volta)
       solta = setTimeout(() => {
         atual = 1
         raiz.style.setProperty('--ri-estica', '1')
+        raiz.style.setProperty('--ri-dir', '1')
       }, 180)
       // parado um tempinho, os pingos voltam a cair
-      volta = setTimeout(() => raiz.style.setProperty('--ri-dir', '1'), 1500)
+      volta = setTimeout(() => raiz.style.setProperty('--ri-pingo', '1'), 1500)
     }
     addEventListener('scroll', rolou, { passive: true })
     return () => {
@@ -1337,6 +1348,7 @@ export default function Rita({ onEnviar, verPainel, cardapio }) {
       clearTimeout(volta)
       raiz.style.removeProperty('--ri-estica')
       raiz.style.removeProperty('--ri-dir')
+      raiz.style.removeProperty('--ri-pingo')
     }
   }, [])
 
@@ -1600,6 +1612,7 @@ export default function Rita({ onEnviar, verPainel, cardapio }) {
           <Cardapio onEscolher={(modelo) => encomendar({ modelo })} />
 
           <section className="ri-bloco ri-choco">
+            <Escorre extra="ri-calda ri-calda--topo" fina />
             <h4 className="ri-tit">
               Como <em className="ag-pulsa">encomendar</em>
             </h4>

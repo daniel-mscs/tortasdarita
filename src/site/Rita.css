@@ -149,7 +149,8 @@
   flex: 0 0 min(100%, 420px);
 }
 .ri-escorre svg {
-  scale: 1 var(--ri-estica, 1);
+  /* subindo a página o --ri-dir fica -1 e a calda vira pra cima */
+  scale: 1 calc(var(--ri-estica, 1) * var(--ri-dir, 1));
   transition: scale 0.5s cubic-bezier(0.3, 1.5, 0.5, 1);
   display: block;
   width: 100%;
@@ -190,7 +191,7 @@
     animation-timing-function: ease-in-out;
   }
   42% {
-    transform: translateY(calc(4px * var(--ri-dir, 1))) scale(0.9, 1.2);
+    transform: translateY(calc(4px * var(--ri-pingo, 1))) scale(0.9, 1.2);
     animation-timing-function: cubic-bezier(0.5, 0, 1, 0.6);
   }
   85% {
@@ -198,7 +199,8 @@
   }
   100% {
     opacity: 0;
-    transform: translateY(calc(var(--cai) * var(--ri-dir, 1))) scale(0.85, 1.25);
+    transform: translateY(calc(var(--cai) * var(--ri-pingo, 1)))
+      scale(0.85, 1.25);
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -2160,4 +2162,33 @@
   .ri-estouro {
     display: none;
   }
+}
+
+/* No cabeçalho a calda que vira pra cima passa por trás do logo */
+.ri-topo .ri-escorre {
+  z-index: -1;
+}
+/* subindo, no cabeçalho ela sobe só um pouco, sem cobrir o nome */
+.ri-topo .ri-escorre svg {
+  scale: 1 max(-1.1, calc(var(--ri-estica, 1) * var(--ri-dir, 1)));
+}
+/* Calda que brota na borda de cima do Como encomendar quando a página sobe */
+.ri-calda--topo {
+  top: auto;
+  bottom: 100%;
+  left: 30px;
+  right: 30px;
+  margin: 0 0 -1px;
+  filter: none;
+  fill: var(--ri-choco);
+}
+.ri-calda--topo > span {
+  transform: scaleY(-1);
+}
+.ri-calda--topo svg {
+  animation: none;
+  scale: 1 max(0, calc(var(--ri-estica, 1) * var(--ri-dir, 1) * -1));
+}
+.ri-calda--topo i {
+  display: none;
 }
