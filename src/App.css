@@ -10,7 +10,7 @@ html {
 body {
   margin: 0;
   background: #fff7f1;
-  font-family: "Manrope", system-ui, sans-serif;
+  font-family: 'Manrope', system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   overflow-x: clip;
 }
@@ -50,7 +50,7 @@ button {
   background: #3b2421;
   color: #fff !important;
   font:
-    700 13px "Manrope",
+    700 13px 'Manrope',
     sans-serif;
   box-shadow: 0 6px 18px #0004;
 }
@@ -66,7 +66,7 @@ button {
   background: #fff;
   color: #b12d63;
   font:
-    700 13px "Manrope",
+    700 13px 'Manrope',
     sans-serif;
   animation: chama 1.6s ease-in-out infinite;
 }
@@ -95,7 +95,7 @@ button {
   color: #fff !important;
   text-align: left;
   font:
-    500 12px/1.35 "Manrope",
+    500 12px/1.35 'Manrope',
     sans-serif;
   backdrop-filter: blur(10px);
   box-shadow: 0 10px 30px #0006;

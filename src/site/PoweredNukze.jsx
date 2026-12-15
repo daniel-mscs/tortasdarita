@@ -1,8 +1,8 @@
-import "./PoweredNukze.css";
+import './PoweredNukze.css'
 
 // Assinatura padrão da Nukze no rodapé dos sites (demos e clientes).
 // "nukze." com o degradê oficial correndo nas letras e o ponto fixo em verde-água.
-export default function PoweredNukze({ className = "" }) {
+export default function PoweredNukze({ className = '' }) {
   return (
     <a
       className={`pnk ${className}`}
@@ -16,5 +16,5 @@ export default function PoweredNukze({ className = "" }) {
         nukze<i>.</i>
       </b>
     </a>
-  );
+  )
 }

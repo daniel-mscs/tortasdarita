@@ -1,10 +1,10 @@
-import { Suspense, lazy, useEffect, useReducer, useState } from "react";
-import Rita from "./site/Rita";
-import { rita } from "./dados";
-import "./App.css";
+import { Suspense, lazy, useEffect, useReducer, useState } from 'react'
+import Rita from './site/Rita'
+import { rita } from './dados'
+import './App.css'
 
 // O painel da Rita só baixa quando alguém abre /painel
-const Painel = lazy(() => import("./painel/Painel"));
+const Painel = lazy(() => import('./painel/Painel'))
 
 // Encomendas na memória do navegador (por enquanto sem banco):
 // as de exemplo + as que a pessoa fizer pelo site
@@ -12,77 +12,77 @@ function inicial() {
   return {
     pedidos: rita.seed.map((p, i) => ({ ...p, id: i + 1 })),
     novos: [],
-  };
+  }
 }
 function reducer(estado, acao) {
-  if (acao.tipo === "novo")
+  if (acao.tipo === 'novo')
     return {
       pedidos: [...estado.pedidos, acao.pedido],
       novos: [...estado.novos, acao.pedido.id],
-    };
-  if (acao.tipo === "mudar")
+    }
+  if (acao.tipo === 'mudar')
     return {
       pedidos: estado.pedidos.map((p) =>
         p.id === acao.id ? { ...p, ...acao.campos } : p,
       ),
       novos: estado.novos.filter((n) => n !== acao.id),
-    };
-  return estado;
+    }
+  return estado
 }
 
-const naPainel = () => location.pathname.replace(/\/$/, "") === "/painel";
+const naPainel = () => location.pathname.replace(/\/$/, '') === '/painel'
 
 export default function App() {
-  const [painel, setPainel] = useState(naPainel);
-  const [estado, dispatch] = useReducer(reducer, undefined, inicial);
-  const [push, setPush] = useState(null);
+  const [painel, setPainel] = useState(naPainel)
+  const [estado, dispatch] = useReducer(reducer, undefined, inicial)
+  const [push, setPush] = useState(null)
 
   // Botão voltar do navegador troca entre site e painel
   useEffect(() => {
-    const f = () => setPainel(naPainel());
-    addEventListener("popstate", f);
-    return () => removeEventListener("popstate", f);
-  }, []);
+    const f = () => setPainel(naPainel())
+    addEventListener('popstate', f)
+    return () => removeEventListener('popstate', f)
+  }, [])
   useEffect(() => {
-    if (!push) return;
-    const t = setTimeout(() => setPush(null), 4500);
-    return () => clearTimeout(t);
-  }, [push]);
+    if (!push) return
+    const t = setTimeout(() => setPush(null), 4500)
+    return () => clearTimeout(t)
+  }, [push])
 
   function vai(dono) {
-    history.pushState(null, "", dono ? "/painel" : "/");
-    setPainel(dono);
-    scrollTo({ top: 0 });
+    history.pushState(null, '', dono ? '/painel' : '/')
+    setPainel(dono)
+    scrollTo({ top: 0 })
   }
 
   function enviar(pedido) {
-    const p = { ...pedido, id: Date.now() };
-    dispatch({ tipo: "novo", pedido: p });
+    const p = { ...pedido, id: Date.now() }
+    dispatch({ tipo: 'novo', pedido: p })
     setTimeout(
       () =>
         setPush({
           icone: rita.icone,
-          titulo: "Nova encomenda!",
+          titulo: 'Nova encomenda!',
           texto: `${p.nome} · ${p.titulo} · ${p.quando}`,
           abrir: true,
         }),
       700,
-    );
+    )
   }
 
   function acao(p, a) {
-    const campos = { st: a.para };
-    if (a.quando) campos.quando = a.quando;
-    dispatch({ tipo: "mudar", id: p.id, campos });
+    const campos = { st: a.para }
+    if (a.quando) campos.quando = a.quando
+    dispatch({ tipo: 'mudar', id: p.id, campos })
     if (a.push) {
-      const [icone, titulo, texto] = a.push;
-      setPush({ icone, titulo, texto: texto(p) });
+      const [icone, titulo, texto] = a.push
+      setPush({ icone, titulo, texto: texto(p) })
     }
   }
 
   const tema = Object.fromEntries(
     Object.entries(rita.tema).map(([c, v]) => [`--${c}`, v]),
-  );
+  )
 
   return (
     <div className="app" style={tema}>
@@ -106,10 +106,10 @@ export default function App() {
       )}
 
       <button
-        className={`push ${push ? "on" : ""}`}
+        className={`push ${push ? 'on' : ''}`}
         onClick={() => {
-          if (push?.abrir) vai(true);
-          setPush(null);
+          if (push?.abrir) vai(true)
+          setPush(null)
         }}
         tabIndex={push ? 0 : -1}
       >
@@ -125,5 +125,5 @@ export default function App() {
         )}
       </button>
     </div>
-  );
+  )
 }

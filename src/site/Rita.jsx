@@ -19,78 +19,78 @@ import {
   UserCheck,
   UserPlus,
   Wallet,
-} from "lucide-react";
-import { useEffect, useRef, useState } from "react";
-import PoweredNukze from "./PoweredNukze";
-import "./AgendaPassos.css";
-import "./Rita.css";
+} from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import PoweredNukze from './PoweredNukze'
+import './AgendaPassos.css'
+import './Rita.css'
 
 // Demo privada: Rita, tortas e bolos confeitados (12 anos no ramo).
 // Encomenda com nome completo + CPF obrigatórios (pedido dela) e sinal de 50%
 // no Pix pra confirmar. Sem preço divulgado: o valor a Rita confirma.
-const FOTO = (n) => `/fotos/${n}.webp`;
+const FOTO = (n) => `/fotos/${n}.webp`
 const TORTAS = [
-  ["coracao", "Coração com rosas", "Capitonê, rosinhas e pérolas"],
-  ["lacos", "Rosa com laços", "Corações e laços de cetim"],
-  ["borboletas", "Flores e borboletas", 'Topo "Happy Birthday"'],
-  ["brahma", "Tema boteco", "Lata flutuando e papel de arroz"],
-];
+  ['coracao', 'Coração com rosas', 'Capitonê, rosinhas e pérolas'],
+  ['lacos', 'Rosa com laços', 'Corações e laços de cetim'],
+  ['borboletas', 'Flores e borboletas', 'Topo "Happy Birthday"'],
+  ['brahma', 'Tema boteco', 'Lata flutuando e papel de arroz'],
+]
 // Carrossel do cardápio. Cada torta tem a foto inteira e a fatia de verdade
 // (<id>-fatia, recortada da foto cortada que o Daniel gerou no Flow): a fatia
 // entra no cantinho no hover (computador) ou no card do meio (celular)
 const CARDAPIO = [
   {
-    id: "coracao",
-    cat: "Confeitadas",
-    tags: "rosa branca rosinhas perolas coracao aniversario casamento morango chantilly",
+    id: 'coracao',
+    cat: 'Confeitadas',
+    tags: 'rosa branca rosinhas perolas coracao aniversario casamento morango chantilly',
   },
   {
-    id: "lacos",
-    cat: "Confeitadas",
-    tags: "rosa preto laco coracoes aniversario chocolate brigadeiro",
+    id: 'lacos',
+    cat: 'Confeitadas',
+    tags: 'rosa preto laco coracoes aniversario chocolate brigadeiro',
   },
   {
-    id: "borboletas",
-    cat: "Aniversário",
-    tags: "rosa lilas flores borboleta happy birthday topo aniversario ninho dourado",
+    id: 'borboletas',
+    cat: 'Aniversário',
+    tags: 'rosa lilas flores borboleta happy birthday topo aniversario ninho dourado',
   },
   {
-    id: "brahma",
-    cat: "Temáticas",
-    tags: "boteco cerveja bar vermelho branco masculino tema chocolate homem",
+    id: 'brahma',
+    cat: 'Temáticas',
+    tags: 'boteco cerveja bar vermelho branco masculino tema chocolate homem',
   },
 ].map((c) => {
-  const [, n, d] = TORTAS.find((t) => t[0] === c.id);
-  return { ...c, n, d };
-});
-const CATS = ["Todas", "Confeitadas", "Temáticas", "Aniversário"];
+  const [, n, d] = TORTAS.find((t) => t[0] === c.id)
+  return { ...c, n, d }
+})
+const CATS = ['Todas', 'Confeitadas', 'Temáticas', 'Aniversário']
 // sugestões rápidas embaixo da busca
-const SUGESTOES = ["rosa", "chocolate", "aniversário", "casamento", "boteco"];
+const SUGESTOES = ['rosa', 'chocolate', 'aniversário', 'casamento', 'boteco']
 // tira acento e caixa pra busca
 const limpa = (t) =>
   t
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase();
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
 // Topo: alterna as tortas (e a foto da Rita, quando chegar) com fade
-const RITA_FOTO = null; // ex.: '/fotos/rita.webp'
+const RITA_FOTO = null // ex.: '/fotos/rita.webp'
 const TOPO = [
-  ["coracao", "Torta em formato de coração com rosas cor de rosa"],
-  ...(RITA_FOTO ? [[null, "Rita, a confeiteira"]] : []),
-  ["lacos", "Torta rosa com laços pretos"],
-  ["borboletas", "Torta com flores e borboletas"],
-];
+  ['coracao', 'Torta em formato de coração com rosas cor de rosa'],
+  ...(RITA_FOTO ? [[null, 'Rita, a confeiteira']] : []),
+  ['lacos', 'Torta rosa com laços pretos'],
+  ['borboletas', 'Torta com flores e borboletas'],
+]
 // Vídeo do topo (gerado no Flow). Quando chegar, entra no lugar das fotos.
-const VIDEO = null; // ex.: { mp4: '/fotos/hero.mp4', webm: '/fotos/hero.webm' }
-const PALAVRAS = ["aniversário.", "casamento.", "chá de bebê.", "sua festa."];
+const VIDEO = null // ex.: { mp4: '/fotos/hero.mp4', webm: '/fotos/hero.webm' }
+const PALAVRAS = ['aniversário.', 'casamento.', 'chá de bebê.', 'sua festa.']
 const FITA = [
-  "massa fofinha",
-  "recheio caprichado",
-  "chantilly",
-  "topo personalizado",
-  "rosinhas de bico",
-];
-const FORMATOS = ["Redonda", "Retangular", "Coração"];
+  'massa fofinha',
+  'recheio caprichado',
+  'chantilly',
+  'topo personalizado',
+  'rosinhas de bico',
+]
+const FORMATOS = ['Redonda', 'Retangular', 'Coração']
 // desenho de cada formato, com o nome escrito dentro
 const FORMA = {
   Redonda: <circle cx="50" cy="40" r="35" />,
@@ -98,8 +98,8 @@ const FORMA = {
   Coração: (
     <path d="M50 74C22 56 5 42 5 25 5 12 15 4 27 4c10 0 18 6 23 14C55 10 63 4 73 4c12 0 22 8 22 21 0 17-17 31-45 49Z" />
   ),
-};
-const LIMITE_RECHEIO = 2;
+}
+const LIMITE_RECHEIO = 2
 
 // Calda de chocolate escorrendo na borda de baixo do bloco de chocolate
 // [x do meio, meia largura, comprimento] de cada gota
@@ -111,80 +111,174 @@ const GOTAS = [
   [150, 9, 22],
   [96, 6, 14],
   [40, 10, 26],
-];
+]
 const CALDA =
-  "M0 0H400V10" +
+  'M0 0H400V10' +
   GOTAS.map(
     ([x, w, l]) =>
       `L${x + w} 10C${x + w} ${10 + l * 0.6} ${x + w * 0.9} ${10 + l} ${x} ${10 + l}C${x - w * 0.9} ${10 + l} ${x - w} ${10 + l * 0.6} ${x - w} 10`,
-  ).join("") +
-  "L0 10Z";
+  ).join('') +
+  'L0 10Z'
 const TAMANHOS = [
-  ["Pequena", "até 15 fatias"],
-  ["Média", "até 25 fatias"],
-  ["Grande", "até 40 fatias"],
-  ["Festa", "60 fatias ou mais"],
-];
-// Sabores de exemplo: a lista final é a da Rita
-const MASSAS = ["Branca", "Chocolate", "Mesclada"];
-const RECHEIOS = [
-  "Brigadeiro",
-  "Ninho",
-  "Doce de leite",
-  "Morango",
-  "Abacaxi com coco",
-  "Prestígio",
-];
-const PASSOS = [
-  [CakeSlice, "Escolha a torta", "Um modelo daqui ou a sua ideia."],
-  [CalendarHeart, "Marque a data", "Só aparecem os dias que ela ainda pega."],
-  [Wallet, "Sinal de 50%", "No Pix. É ele que confirma a encomenda."],
-  [Heart, "Retire e festeje", "O restante você paga na retirada."],
-];
-const SEMANA = ["D", "S", "T", "Q", "Q", "S", "S"];
-const MESES = [
-  "Janeiro",
-  "Fevereiro",
-  "Março",
-  "Abril",
-  "Maio",
-  "Junho",
-  "Julho",
-  "Agosto",
-  "Setembro",
-  "Outubro",
-  "Novembro",
-  "Dezembro",
-];
-const DIA = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
-const ANTECEDENCIA = 3; // dias
+  ['Pequena', 'até 15 fatias'],
+  ['Média', 'até 25 fatias'],
+  ['Grande', 'até 40 fatias'],
+  ['Festa', '60 fatias ou mais'],
+]
+// Desenho de cada tamanho: andares [largura, altura] de baixo pra cima,
+// e quanto da barra de fatias ele enche
+const TAM_DESENHO = [
+  [[[38, 20]], 25],
+  [[[52, 26]], 42],
+  [[[66, 32]], 67],
+  [
+    [
+      [68, 24],
+      [44, 20],
+    ],
+    100,
+  ],
+]
+function BoloTam({ i }) {
+  const [andares] = TAM_DESENHO[i]
+  let base = 58
+  const partes = andares.map(([w, h], k) => {
+    const x = 40 - w / 2
+    const topo = base - h
+    base = topo
+    return (
+      <g key={k}>
+        <rect
+          x={x}
+          y={topo}
+          width={w}
+          height={h}
+          rx="3"
+          className="ri-bolo__massa"
+        />
+        <rect
+          x={x}
+          y={topo + h * 0.55}
+          width={w}
+          height="2.6"
+          className="ri-bolo__recheio"
+        />
+        <rect
+          x={x - 1}
+          y={topo - 1}
+          width={w + 2}
+          height="6"
+          rx="3"
+          className="ri-bolo__cobertura"
+        />
+        {[0.2, 0.45, 0.72].map((f) => (
+          <ellipse
+            key={f}
+            cx={x + w * f}
+            cy={topo + 6}
+            rx="2.2"
+            ry="3.2"
+            className="ri-bolo__cobertura"
+          />
+        ))}
+      </g>
+    )
+  })
+  const [wTopo] = andares[andares.length - 1]
+  return (
+    <svg className="ri-bolo" viewBox="0 -2 80 66" aria-hidden="true">
+      <ellipse
+        cx="40"
+        cy="59.5"
+        rx={andares[0][0] / 2 + 7}
+        ry="3"
+        className="ri-bolo__prato"
+      />
+      {partes}
+      <g className="ri-bolo__vela">
+        <rect x="38.8" y={base - 10} width="2.4" height="10" rx="1" />
+        <ellipse cx="40" cy={base - 13} rx="2.2" ry="3.4" />
+      </g>
+      {wTopo > 40 && (
+        <circle
+          cx={40 - wTopo / 4}
+          cy={base + 2.5}
+          r="1"
+          className="ri-bolo__confeito"
+        />
+      )}
+      {wTopo > 40 && (
+        <circle
+          cx={40 + wTopo / 4}
+          cy={base + 2.5}
+          r="1"
+          className="ri-bolo__confeito"
+        />
+      )}
+    </svg>
+  )
+}
 
-const chave = (d) => d.toDateString();
+// Sabores de exemplo: a lista final é a da Rita
+const MASSAS = ['Branca', 'Chocolate', 'Mesclada']
+const RECHEIOS = [
+  'Brigadeiro',
+  'Ninho',
+  'Doce de leite',
+  'Morango',
+  'Abacaxi com coco',
+  'Prestígio',
+]
+const PASSOS = [
+  [CakeSlice, 'Escolha a torta', 'Um modelo daqui ou a sua ideia.'],
+  [CalendarHeart, 'Marque a data', 'Só aparecem os dias que ela ainda pega.'],
+  [Wallet, 'Sinal de 50%', 'No Pix. É ele que confirma a encomenda.'],
+  [Heart, 'Retire e festeje', 'O restante você paga na retirada.'],
+]
+const SEMANA = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S']
+const MESES = [
+  'Janeiro',
+  'Fevereiro',
+  'Março',
+  'Abril',
+  'Maio',
+  'Junho',
+  'Julho',
+  'Agosto',
+  'Setembro',
+  'Outubro',
+  'Novembro',
+  'Dezembro',
+]
+const DIA = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb']
+const ANTECEDENCIA = 3 // dias
+
+const chave = (d) => d.toDateString()
 // dia "lotado" de mentira, mas sempre igual
-const lotado = (d) => (d.getDate() * 7 + d.getMonth()) % 6 === 0;
+const lotado = (d) => (d.getDate() * 7 + d.getMonth()) % 6 === 0
 const mascaraFone = (t) => {
-  const d = t.replace(/\D/g, "").slice(0, 11);
-  if (d.length <= 2) return d.length ? `(${d}` : "";
-  if (d.length <= 7) return `(${d.slice(0, 2)}) ${d.slice(2)}`;
-  return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
-};
+  const d = t.replace(/\D/g, '').slice(0, 11)
+  if (d.length <= 2) return d.length ? `(${d}` : ''
+  if (d.length <= 7) return `(${d.slice(0, 2)}) ${d.slice(2)}`
+  return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`
+}
 const mascaraCpf = (t) =>
   t
-    .replace(/\D/g, "")
+    .replace(/\D/g, '')
     .slice(0, 11)
-    .replace(/(\d{3})(\d)/, "$1.$2")
-    .replace(/(\d{3})(\d)/, "$1.$2")
-    .replace(/(\d{3})(\d{1,2})$/, "$1-$2");
+    .replace(/(\d{3})(\d)/, '$1.$2')
+    .replace(/(\d{3})(\d)/, '$1.$2')
+    .replace(/(\d{3})(\d{1,2})$/, '$1-$2')
 // dígitos verificadores do CPF
 function cpfValido(t) {
-  const c = t.replace(/\D/g, "");
-  if (c.length !== 11 || /^(\d)\1+$/.test(c)) return false;
+  const c = t.replace(/\D/g, '')
+  if (c.length !== 11 || /^(\d)\1+$/.test(c)) return false
   const dv = (n) => {
-    let s = 0;
-    for (let i = 0; i < n; i++) s += +c[i] * (n + 1 - i);
-    return ((s * 10) % 11) % 10;
-  };
-  return dv(9) === +c[9] && dv(10) === +c[10];
+    let s = 0
+    for (let i = 0; i < n; i++) s += +c[i] * (n + 1 - i)
+    return ((s * 10) % 11) % 10
+  }
+  return dv(9) === +c[9] && dv(10) === +c[10]
 }
 
 function Marca() {
@@ -196,84 +290,127 @@ function Marca() {
         <small>confeitaria · há 12 anos</small>
       </span>
     </span>
-  );
+  )
+}
+
+// Calda de chocolate pendurada no cabeçalho, com pingos que se soltam e caem
+// [x em %, ponta da gota em %, atraso, duração] (x e ponta batem com o CALDA)
+const PINGOS = [
+  [93, 75, 0, 6.2],
+  [65.5, 95, 2.4, 7],
+  [37.5, 80, 4.1, 5.6],
+  [10, 90, 1.2, 6.6],
+]
+// reflexo de luz em cada gota da calda (dá o brilho de ganache)
+const BRILHOS = GOTAS.map(([x, w, l]) => [
+  x - w * 0.4,
+  10 + l * 0.55,
+  w * 0.22,
+  l * 0.2,
+])
+function Escorre({ extra = '' }) {
+  return (
+    <div className={`ri-escorre ${extra}`} aria-hidden="true">
+      {[0, 1, 2, 3].map((k) => (
+        <span key={k}>
+          <svg viewBox="0 0 400 40" preserveAspectRatio="none">
+            <path d={CALDA} />
+            {BRILHOS.map(([x, y, rx, ry]) => (
+              <ellipse key={x} cx={x} cy={y} rx={rx} ry={ry} />
+            ))}
+          </svg>
+          {PINGOS.map(([x, y, a, d], i) => (
+            <i
+              key={i}
+              style={{
+                left: `${x}%`,
+                top: `${y}%`,
+                animationDelay: `${a + k * 0.9}s`,
+                animationDuration: `${d}s`,
+              }}
+            />
+          ))}
+        </span>
+      ))}
+    </div>
+  )
 }
 
 // Encomenda em etapas: como continuar → torta → data → dados → revisão
 function Encomenda({ inicio, onVoltar, onConfirmar }) {
-  const [passo, setPasso] = useState(0);
-  const [login, setLogin] = useState(false);
-  const [entrando, setEntrando] = useState(false);
-  const [cpfLogin, setCpfLogin] = useState("");
+  const [passo, setPasso] = useState(0)
+  const [login, setLogin] = useState(false)
+  const [entrando, setEntrando] = useState(false)
+  const [cpfLogin, setCpfLogin] = useState('')
   const [t, setT] = useState({
     modelo: inicio.modelo || null,
-    formato: "Redonda",
+    formato: 'Redonda',
     tamanho: null,
-    massa: "Branca",
+    massa: 'Branca',
     recheios: [],
     extra: false, // recheio extra além dos 2 (valor a combinar)
-    tema: "",
-  });
-  const hoje = new Date();
-  hoje.setHours(0, 0, 0, 0);
-  const primeiro = new Date(hoje);
-  primeiro.setDate(primeiro.getDate() + ANTECEDENCIA);
-  const limite = new Date(hoje);
-  limite.setDate(limite.getDate() + 75);
+    tema: '',
+  })
+  const hoje = new Date()
+  hoje.setHours(0, 0, 0, 0)
+  const primeiro = new Date(hoje)
+  primeiro.setDate(primeiro.getDate() + ANTECEDENCIA)
+  const limite = new Date(hoje)
+  limite.setDate(limite.getDate() + 75)
   const [mes, setMes] = useState(
     new Date(primeiro.getFullYear(), primeiro.getMonth(), 1),
-  );
-  const [dia, setDia] = useState(null);
-  const [periodo, setPeriodo] = useState(null);
-  const [dados, setDados] = useState({ nome: "", cpf: "", fone: "" });
-  const [salvar, setSalvar] = useState(true);
-  const [aceite, setAceite] = useState(false);
+  )
+  const [dia, setDia] = useState(null)
+  const [periodo, setPeriodo] = useState(null)
+  const [dados, setDados] = useState({ nome: '', cpf: '', fone: '' })
+  const [salvar, setSalvar] = useState(true)
+  const [aceite, setAceite] = useState(false)
 
-  const muda = (k, v) => setT((x) => ({ ...x, [k]: v }));
-  const sobe = () => scrollTo({ top: 0 });
+  const muda = (k, v) => setT((x) => ({ ...x, [k]: v }))
+  const sobe = () =>
+    (document.querySelector('.demo__app') || window).scrollTo({ top: 0 })
   const vai = (p) => {
-    setPasso(p);
-    sobe();
-  };
-  const maxRecheio = LIMITE_RECHEIO + (t.extra ? 1 : 0);
+    setPasso(p)
+    sobe()
+  }
+  const maxRecheio = LIMITE_RECHEIO + (t.extra ? 1 : 0)
   const recheio = (r) =>
     muda(
-      "recheios",
+      'recheios',
       t.recheios.includes(r)
         ? t.recheios.filter((x) => x !== r)
         : [...t.recheios, r].slice(-maxRecheio),
-    );
+    )
   const extra = () =>
     setT((x) => ({
       ...x,
       extra: !x.extra,
       recheios: x.extra ? x.recheios.slice(0, LIMITE_RECHEIO) : x.recheios,
-    }));
+    }))
   const nomesRecheio = t.recheios
     .map((r, i) => (i === LIMITE_RECHEIO ? `${r} (extra)` : r))
-    .join(" + ");
+    .join(' + ')
 
-  const semSobrenome =
-    dados.nome.trim() && !/\S+\s+\S+/.test(dados.nome.trim());
+  const semSobrenome = dados.nome.trim() && !/\S+\s+\S+/.test(dados.nome.trim())
   const cpfRuim =
-    dados.cpf.replace(/\D/g, "").length === 11 && !cpfValido(dados.cpf);
+    dados.cpf.replace(/\D/g, '').length === 11 && !cpfValido(dados.cpf)
   const dadosOk =
     /\S+\s+\S+/.test(dados.nome.trim()) &&
     cpfValido(dados.cpf) &&
-    dados.fone.replace(/\D/g, "").length >= 10;
+    dados.fone.replace(/\D/g, '').length >= 10
   const quando =
     dia &&
-    `${DIA[dia.getDay()]} ${String(dia.getDate()).padStart(2, "0")}/${String(dia.getMonth() + 1).padStart(2, "0")} · ${periodo}`;
+    `${DIA[dia.getDay()]} ${String(dia.getDate()).padStart(2, '0')}/${String(dia.getMonth() + 1).padStart(2, '0')} · ${periodo}`
   const modeloNome = t.modelo
-    ? TORTAS.find((x) => x[0] === t.modelo)?.[1] || "Minha ideia"
-    : null;
+    ? TORTAS.find((x) => x[0] === t.modelo)?.[1] || 'Minha ideia'
+    : null
 
   // calendário do mês
-  const dias = [];
-  for (let i = 0; i < mes.getDay(); i++) dias.push(null);
-  const fim = new Date(mes.getFullYear(), mes.getMonth() + 1, 0).getDate();
+  const dias = []
+  for (let i = 0; i < mes.getDay(); i++) dias.push(null)
+  const fim = new Date(mes.getFullYear(), mes.getMonth() + 1, 0).getDate()
   for (let i = 1; i <= fim; i++)
-    dias.push(new Date(mes.getFullYear(), mes.getMonth(), i));
+    dias.push(new Date(mes.getFullYear(), mes.getMonth(), i))
 
   const pode = [
     true,
@@ -281,7 +418,7 @@ function Encomenda({ inicio, onVoltar, onConfirmar }) {
     dia && periodo,
     dadosOk,
     aceite,
-  ][passo];
+  ][passo]
 
   return (
     <div className="ag ri-enc">
@@ -292,7 +429,7 @@ function Encomenda({ inicio, onVoltar, onConfirmar }) {
             passo === 0 ? onVoltar() : vai(passo === 4 && login ? 2 : passo - 1)
           }
         >
-          <ArrowLeft size={16} /> {passo === 0 ? "Início" : "Voltar"}
+          <ArrowLeft size={16} /> {passo === 0 ? 'Início' : 'Voltar'}
         </button>
         <h3>
           Minha <em>encomenda</em>
@@ -302,11 +439,11 @@ function Encomenda({ inicio, onVoltar, onConfirmar }) {
         </span>
         {passo > 0 && (
           <ol className="ag-etapas" aria-label="Etapas">
-            {["Torta", "Data", "Dados", "Revisão"].map((n, i) => (
+            {['Torta', 'Data', 'Dados', 'Revisão'].map((n, i) => (
               <li
                 key={n}
                 className={
-                  i + 1 < passo ? "feita" : i + 1 === passo ? "on" : ""
+                  i + 1 < passo ? 'feita' : i + 1 === passo ? 'on' : ''
                 }
               >
                 <span>
@@ -345,13 +482,13 @@ function Encomenda({ inicio, onVoltar, onConfirmar }) {
               <button
                 className="ri-bt ri-bt--p"
                 onClick={() => {
-                  setLogin(true);
+                  setLogin(true)
                   setDados({
-                    nome: "Fernanda Rocha Pereira",
-                    cpf: "529.982.247-25",
-                    fone: "(55) 99812-3344",
-                  });
-                  vai(1);
+                    nome: 'Fernanda Rocha Pereira',
+                    cpf: '529.982.247-25',
+                    fone: '(55) 99812-3344',
+                  })
+                  vai(1)
                 }}
               >
                 Entrar <ArrowRight size={15} />
@@ -362,9 +499,9 @@ function Encomenda({ inicio, onVoltar, onConfirmar }) {
           <button
             className="ag-modo"
             onClick={() => {
-              setLogin(false);
-              setDados({ nome: "", cpf: "", fone: "" });
-              vai(1);
+              setLogin(false)
+              setDados({ nome: '', cpf: '', fone: '' })
+              vai(1)
             }}
           >
             <UserPlus size={26} strokeWidth={1.7} />
@@ -384,8 +521,8 @@ function Encomenda({ inicio, onVoltar, onConfirmar }) {
             {TORTAS.map(([id, n]) => (
               <button
                 key={id}
-                className={t.modelo === id ? "on" : ""}
-                onClick={() => muda("modelo", id)}
+                className={t.modelo === id ? 'on' : ''}
+                onClick={() => muda('modelo', id)}
               >
                 <img src={FOTO(id)} alt="" loading="lazy" />
                 <b>{n}</b>
@@ -397,8 +534,8 @@ function Encomenda({ inicio, onVoltar, onConfirmar }) {
               </button>
             ))}
             <button
-              className={`ri-ideia ${t.modelo === "ideia" ? "on" : ""}`}
-              onClick={() => muda("modelo", "ideia")}
+              className={`ri-ideia ${t.modelo === 'ideia' ? 'on' : ''}`}
+              onClick={() => muda('modelo', 'ideia')}
             >
               <Sparkles size={22} strokeWidth={1.6} />
               <b>Tenho a minha ideia</b>
@@ -411,16 +548,16 @@ function Encomenda({ inicio, onVoltar, onConfirmar }) {
             {FORMATOS.map((f) => (
               <button
                 key={f}
-                className={t.formato === f ? "on" : ""}
+                className={t.formato === f ? 'on' : ''}
                 aria-pressed={t.formato === f}
-                onClick={() => muda("formato", f)}
+                onClick={() => muda('formato', f)}
               >
                 <svg viewBox="0 0 100 80" aria-hidden="true">
                   {FORMA[f]}
                   <text
                     x="50"
-                    y={f === "Coração" ? 37 : 45}
-                    textLength={f === "Retangular" ? 80 : undefined}
+                    y={f === 'Coração' ? 37 : 45}
+                    textLength={f === 'Retangular' ? 80 : undefined}
                     lengthAdjust="spacingAndGlyphs"
                   >
                     {f}
@@ -432,15 +569,20 @@ function Encomenda({ inicio, onVoltar, onConfirmar }) {
           </div>
 
           <p className="ag-rot">Tamanho</p>
-          <div className="ri-tam">
-            {TAMANHOS.map(([n, d]) => (
+          <div className="ri-tam ri-tam--bolo">
+            {TAMANHOS.map(([n, d], i) => (
               <button
                 key={n}
-                className={t.tamanho === n ? "on" : ""}
-                onClick={() => muda("tamanho", n)}
+                className={t.tamanho === n ? 'on' : ''}
+                onClick={() => muda('tamanho', n)}
+                aria-pressed={t.tamanho === n}
               >
+                <BoloTam i={i} />
                 <b>{n}</b>
                 <small>{d}</small>
+                <span className="ri-tam__barra" aria-hidden="true">
+                  <i style={{ width: `${TAM_DESENHO[i][1]}%` }} />
+                </span>
               </button>
             ))}
           </div>
@@ -450,8 +592,8 @@ function Encomenda({ inicio, onVoltar, onConfirmar }) {
             {MASSAS.map((m) => (
               <button
                 key={m}
-                className={t.massa === m ? "on" : ""}
-                onClick={() => muda("massa", m)}
+                className={t.massa === m ? 'on' : ''}
+                onClick={() => muda('massa', m)}
               >
                 {m}
               </button>
@@ -460,26 +602,26 @@ function Encomenda({ inicio, onVoltar, onConfirmar }) {
 
           <p className="ag-rot">
             Recheio (até {LIMITE_RECHEIO}
-            {t.extra ? " + 1 extra" : ""})
+            {t.extra ? ' + 1 extra' : ''})
           </p>
           <div className="ri-chips">
             {RECHEIOS.map((r) => (
               <button
                 key={r}
-                className={t.recheios.includes(r) ? "on" : ""}
+                className={t.recheios.includes(r) ? 'on' : ''}
                 onClick={() => recheio(r)}
               >
-                {t.recheios.includes(r) && <Check size={12} strokeWidth={3} />}{" "}
+                {t.recheios.includes(r) && <Check size={12} strokeWidth={3} />}{' '}
                 {r}
               </button>
             ))}
           </div>
           <button
-            className={`ri-extra ${t.extra ? "on" : ""}`}
+            className={`ri-extra ${t.extra ? 'on' : ''}`}
             aria-pressed={t.extra}
             onClick={extra}
           >
-            <span>{t.extra ? <Check size={13} strokeWidth={3} /> : "+"}</span>
+            <span>{t.extra ? <Check size={13} strokeWidth={3} /> : '+'}</span>
             <b>Quero um recheio extra</b>
             <small>Um 3º recheio, com valor a combinar com a Rita</small>
           </button>
@@ -490,7 +632,7 @@ function Encomenda({ inicio, onVoltar, onConfirmar }) {
               rows={3}
               placeholder="Ex.: rosa e dourado, escrito Feliz 15 anos Laura"
               value={t.tema}
-              onChange={(e) => muda("tema", e.target.value)}
+              onChange={(e) => muda('tema', e.target.value)}
             />
           </label>
           <p className="ag-aviso">
@@ -539,13 +681,13 @@ function Encomenda({ inicio, onVoltar, onConfirmar }) {
                 </span>
               ))}
               {dias.map((d, i) => {
-                if (!d) return <span key={`v${i}`} />;
-                const cheio = d >= primeiro && lotado(d);
+                if (!d) return <span key={`v${i}`} />
+                const cheio = d >= primeiro && lotado(d)
                 return (
                   <button
                     key={i}
                     disabled={d < primeiro || d > limite || cheio}
-                    className={`${dia && chave(d) === chave(dia) ? "on" : ""} ${cheio ? "ri-cheio" : ""}`}
+                    className={`${dia && chave(d) === chave(dia) ? 'on' : ''} ${cheio ? 'ri-cheio' : ''}`}
                     aria-label={
                       cheio ? `${d.getDate()}, agenda cheia` : undefined
                     }
@@ -553,7 +695,7 @@ function Encomenda({ inicio, onVoltar, onConfirmar }) {
                   >
                     {d.getDate()}
                   </button>
-                );
+                )
               })}
             </div>
           </div>
@@ -564,12 +706,12 @@ function Encomenda({ inicio, onVoltar, onConfirmar }) {
           <p className="ag-rot">Retirada</p>
           <div className="ri-tam ri-tam--2">
             {[
-              ["Manhã", "9h às 12h"],
-              ["Tarde", "14h às 18h"],
+              ['Manhã', '9h às 12h'],
+              ['Tarde', '14h às 18h'],
             ].map(([n, h]) => (
               <button
                 key={n}
-                className={periodo === n ? "on" : ""}
+                className={periodo === n ? 'on' : ''}
                 onClick={() => setPeriodo(n)}
               >
                 <b>{n}</b>
@@ -587,14 +729,14 @@ function Encomenda({ inicio, onVoltar, onConfirmar }) {
         <div className="ag-corpo">
           <p className="ag-rot">3. Seus dados</p>
           {[
-            ["nome", "Nome completo", "Nome e sobrenome", "text", (v) => v],
-            ["cpf", "CPF", "000.000.000-00", "numeric", mascaraCpf],
-            ["fone", "WhatsApp", "(55) 99999-9999", "tel", mascaraFone],
+            ['nome', 'Nome completo', 'Nome e sobrenome', 'text', (v) => v],
+            ['cpf', 'CPF', '000.000.000-00', 'numeric', mascaraCpf],
+            ['fone', 'WhatsApp', '(55) 99999-9999', 'tel', mascaraFone],
           ].map(([k, rot, ph, modo, fmt]) => (
             <label key={k} className="ag-campo">
               {rot}
               <input
-                inputMode={modo === "text" ? undefined : modo}
+                inputMode={modo === 'text' ? undefined : modo}
                 placeholder={ph}
                 value={dados[k]}
                 onChange={(e) =>
@@ -702,69 +844,69 @@ function Encomenda({ inicio, onVoltar, onConfirmar }) {
         </div>
       )}
     </div>
-  );
+  )
 }
 
 // Cardápio em carrossel com busca e categorias, mais um espaço que a Rita
 // configura depois pelo painel
 function Cardapio({ onEscolher }) {
-  const [busca, setBusca] = useState("");
-  const [cat, setCat] = useState("Todas");
-  const [ativo, setAtivo] = useState(0);
-  const trilho = useRef(null);
-  const parado = useRef(false);
+  const [busca, setBusca] = useState('')
+  const [cat, setCat] = useState('Todas')
+  const [ativo, setAtivo] = useState(0)
+  const trilho = useRef(null)
+  const parado = useRef(false)
 
-  const termo = limpa(busca.trim());
+  const termo = limpa(busca.trim())
   // cada palavra digitada precisa aparecer (plural vale: "rosas" acha "rosa")
   const palavras = termo
     .split(/\s+/)
     .filter(Boolean)
-    .map((p) => (p.length > 3 ? p.replace(/s$/, "") : p));
+    .map((p) => (p.length > 3 ? p.replace(/s$/, '') : p))
   const lista = CARDAPIO.filter((c) => {
-    const texto = limpa(`${c.n} ${c.d} ${c.cat} ${c.tags}`);
+    const texto = limpa(`${c.n} ${c.d} ${c.cat} ${c.tags}`)
     return (
-      (cat === "Todas" || c.cat === cat) &&
+      (cat === 'Todas' || c.cat === cat) &&
       palavras.every((p) => texto.includes(p))
-    );
-  });
+    )
+  })
   const buscar = (t) => {
-    para();
-    setBusca(t);
-  };
-  const cards = [...lista, ...(termo ? [] : [{ id: "espaco" }])];
+    para()
+    setBusca(t)
+  }
+  const cards = [...lista, ...(termo ? [] : [{ id: 'espaco' }])]
 
   // qual card está no meio do carrossel (é ele que mostra a fatia no celular)
   useEffect(() => {
-    const t = trilho.current;
-    if (!t) return;
-    t.scrollTo({ left: 0 });
-    setAtivo(0);
+    const t = trilho.current
+    if (!t) return
+    t.scrollTo({ left: 0 })
+    setAtivo(0)
     const io = new IntersectionObserver(
       (es) =>
         es.forEach((e) => e.isIntersecting && setAtivo(+e.target.dataset.i)),
       { root: t, threshold: 0.75 },
-    );
-    t.querySelectorAll("[data-i]").forEach((el) => io.observe(el));
-    return () => io.disconnect();
-  }, [busca, cat]);
+    )
+    t.querySelectorAll('[data-i]').forEach((el) => io.observe(el))
+    return () => io.disconnect()
+  }, [busca, cat])
 
   // anda sozinho de 4 em 4 s até a pessoa mexer (refs: a página re-renderiza
   // a cada troca de palavra do topo e não pode zerar o tempo)
-  const estado = useRef({});
-  estado.current = { ativo, total: cards.length };
+  const estado = useRef({})
+  estado.current = { ativo, total: cards.length }
   useEffect(() => {
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const i = setInterval(() => {
-      const { ativo: a, total } = estado.current;
-      if (parado.current || total < 2) return;
-      vai((a + 1) % total);
-    }, 4000);
-    return () => clearInterval(i);
-  }, []);
+      const { ativo: a, total } = estado.current
+      if (parado.current || total < 2) return
+      vai((a + 1) % total)
+    }, 4000)
+    return () => clearInterval(i)
+  }, [])
 
   function vai(i) {
-    const t = trilho.current;
-    const el = t?.querySelector(`[data-i="${i}"]`);
+    const t = trilho.current
+    const el = t?.querySelector(`[data-i="${i}"]`)
     if (el)
       t.scrollTo({
         left:
@@ -772,10 +914,10 @@ function Cardapio({ onEscolher }) {
           t.getBoundingClientRect().left +
           t.scrollLeft -
           (t.clientWidth - el.clientWidth) / 2,
-        behavior: "smooth",
-      });
+        behavior: 'smooth',
+      })
   }
-  const para = () => (parado.current = true);
+  const para = () => (parado.current = true)
 
   return (
     <section className="ri-bloco ri-cardapio">
@@ -802,7 +944,7 @@ function Cardapio({ onEscolher }) {
             <button
               className="ri-busca__limpa"
               aria-label="Limpar busca"
-              onClick={() => buscar("")}
+              onClick={() => buscar('')}
             >
               <X size={15} />
             </button>
@@ -811,12 +953,12 @@ function Cardapio({ onEscolher }) {
         <p className="ri-busca__info" aria-live="polite">
           {busca.trim() ? (
             <>
-              <b>{lista.length}</b>{" "}
-              {lista.length === 1 ? "torta encontrada" : "tortas encontradas"}
+              <b>{lista.length}</b>{' '}
+              {lista.length === 1 ? 'torta encontrada' : 'tortas encontradas'}
             </>
           ) : (
             <>
-              Tente:{" "}
+              Tente:{' '}
               {SUGESTOES.map((t) => (
                 <button key={t} onClick={() => buscar(t)}>
                   {t}
@@ -830,10 +972,10 @@ function Cardapio({ onEscolher }) {
         {CATS.map((c) => (
           <button
             key={c}
-            className={cat === c ? "on" : ""}
+            className={cat === c ? 'on' : ''}
             onClick={() => {
-              para();
-              setCat(c);
+              para()
+              setCat(c)
             }}
           >
             {c}
@@ -848,7 +990,7 @@ function Cardapio({ onEscolher }) {
           <p>A Rita faz a sua ideia. Conte o tema na encomenda.</p>
           <button
             className="ri-bt ri-bt--p"
-            onClick={() => onEscolher("ideia")}
+            onClick={() => onEscolher('ideia')}
           >
             Encomendar a minha ideia <ArrowRight size={15} />
           </button>
@@ -862,7 +1004,7 @@ function Cardapio({ onEscolher }) {
             onWheel={para}
           >
             {cards.map((c, i) =>
-              c.id === "espaco" ? (
+              c.id === 'espaco' ? (
                 <div key="espaco" data-i={i} className="ri-card ri-espaco">
                   <Sparkles size={26} strokeWidth={1.5} aria-hidden="true" />
                   <small>Em breve</small>
@@ -876,7 +1018,7 @@ function Cardapio({ onEscolher }) {
                 <button
                   key={c.id}
                   data-i={i}
-                  className={`ri-card ${ativo === i ? "ri-card--corta" : ""}`}
+                  className={`ri-card ${ativo === i ? 'ri-card--corta' : ''}`}
                   onClick={() => onEscolher(c.id)}
                 >
                   <img src={FOTO(c.id)} alt={c.n} loading="lazy" />
@@ -903,10 +1045,10 @@ function Cardapio({ onEscolher }) {
               <button
                 key={c.id}
                 aria-label={`Ir pro card ${i + 1}`}
-                className={ativo === i ? "on" : ""}
+                className={ativo === i ? 'on' : ''}
                 onClick={() => {
-                  para();
-                  vai(i);
+                  para()
+                  vai(i)
                 }}
               />
             ))}
@@ -914,62 +1056,63 @@ function Cardapio({ onEscolher }) {
         </>
       )}
     </section>
-  );
+  )
 }
 
 export default function Rita({ onEnviar, verPainel }) {
-  const [tela, setTela] = useState("inicio");
-  const [inicio, setInicio] = useState({});
-  const [pedido, setPedido] = useState(null);
-  const [palavra, setPalavra] = useState(0);
-  const [copiado, setCopiado] = useState(false);
+  const [tela, setTela] = useState('inicio')
+  const [inicio, setInicio] = useState({})
+  const [pedido, setPedido] = useState(null)
+  const [palavra, setPalavra] = useState(0)
+  const [copiado, setCopiado] = useState(false)
   // Pix automático: aguardando → conferindo → pago
-  const [pix, setPix] = useState("aguardando");
-  const [aviso, setAviso] = useState("");
-  const [slide, setSlide] = useState(0);
+  const [pix, setPix] = useState('aguardando')
+  const [aviso, setAviso] = useState('')
+  const [slide, setSlide] = useState(0)
 
   // Fontes só desta demo (não pesam na home)
   useEffect(() => {
-    const id = "ri-fontes";
-    if (document.getElementById(id)) return;
-    const l = document.createElement("link");
-    l.id = id;
-    l.rel = "stylesheet";
+    const id = 'ri-fontes'
+    if (document.getElementById(id)) return
+    const l = document.createElement('link')
+    l.id = id
+    l.rel = 'stylesheet'
     l.href =
-      "https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Playfair+Display:ital,wght@0,700;1,600&display=swap";
-    document.head.appendChild(l);
-  }, []);
+      'https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Playfair+Display:ital,wght@0,700;1,600&display=swap'
+    document.head.appendChild(l)
+  }, [])
 
   useEffect(() => {
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const i = setInterval(
       () => setPalavra((p) => (p + 1) % PALAVRAS.length),
       2200,
-    );
-    const j = setInterval(() => setSlide((p) => (p + 1) % TOPO.length), 3600);
+    )
+    const j = setInterval(() => setSlide((p) => (p + 1) % TOPO.length), 3600)
     return () => {
-      clearInterval(i);
-      clearInterval(j);
-    };
-  }, []);
+      clearInterval(i)
+      clearInterval(j)
+    }
+  }, [])
 
-  const sobe = () => scrollTo({ top: 0 });
+  const sobe = () =>
+    (document.querySelector('.demo__app') || window).scrollTo({ top: 0 })
   function encomendar(dados = {}) {
-    setInicio(dados);
-    sobe();
-    setTela("encomenda");
+    setInicio(dados)
+    sobe()
+    setTela('encomenda')
   }
   function avisa(t) {
-    setAviso(t);
-    setTimeout(() => setAviso(""), 2600);
+    setAviso(t)
+    setTimeout(() => setAviso(''), 2600)
   }
   // A encomenda vai pro painel quando o Pix cai (confirmada sozinha) ou,
   // se a pessoa pular o pagamento, como "aguardando sinal"
   function confirmar(e) {
-    setPedido({ ...e, completo: e.nome, nome: e.nome.split(" ")[0] });
-    setPix("aguardando");
-    sobe();
-    setTela("feito");
+    setPedido({ ...e, completo: e.nome, nome: e.nome.split(' ')[0] })
+    setPix('aguardando')
+    sobe()
+    setTela('feito')
   }
   function envia(pago) {
     onEnviar({
@@ -977,34 +1120,34 @@ export default function Rita({ onEnviar, verPainel }) {
       titulo: pedido.titulo,
       detalhe: pago
         ? pedido.detalhe.replace(
-            "aguardando sinal de 50%",
-            "sinal pago no Pix (automático)",
+            'aguardando sinal de 50%',
+            'sinal pago no Pix (automático)',
           )
         : pedido.detalhe,
       quando: pedido.quando,
       valor: 0,
-      st: pago ? "confirmado" : "pendente",
-    });
+      st: pago ? 'confirmado' : 'pendente',
+    })
   }
   function pagar() {
-    setPix("conferindo");
+    setPix('conferindo')
     setTimeout(() => {
-      setPix("pago");
-      envia(true);
-    }, 1800);
+      setPix('pago')
+      envia(true)
+    }, 1800)
   }
   function painel() {
-    if (pix !== "pago") envia(false);
-    verPainel();
+    if (pix !== 'pago') envia(false)
+    verPainel()
   }
 
-  if (tela === "feito") {
+  if (tela === 'feito') {
     return (
       <div className="ri ri--centro">
         <div className="ri-ticket">
           <Marca />
           <small>
-            {pix === "pago" ? "ENCOMENDA CONFIRMADA" : "ENCOMENDA ANOTADA"}
+            {pix === 'pago' ? 'ENCOMENDA CONFIRMADA' : 'ENCOMENDA ANOTADA'}
           </small>
           <h3>
             <em className="ag-pulsa">Obrigada</em>, {pedido.nome}!
@@ -1017,7 +1160,7 @@ export default function Rita({ onEnviar, verPainel }) {
             <dt>Nome</dt>
             <dd>{pedido.completo}</dd>
           </dl>
-          {pix === "pago" ? (
+          {pix === 'pago' ? (
             <div className="ri-pix ri-pix--ok" role="status">
               <span className="ri-ok">
                 <Check size={30} strokeWidth={3} />
@@ -1038,23 +1181,23 @@ export default function Rita({ onEnviar, verPainel }) {
                 size={54}
                 strokeWidth={1.2}
                 aria-hidden="true"
-                className={pix === "conferindo" ? "ri-gira" : ""}
+                className={pix === 'conferindo' ? 'ri-gira' : ''}
               />
               <div>
                 <b>Sinal de 50% no Pix</b>
                 <span>
-                  {pix === "conferindo"
-                    ? "Conferindo o pagamento com o banco…"
-                    : "Pague e a confirmação chega sozinha, sem mandar comprovante."}
+                  {pix === 'conferindo'
+                    ? 'Conferindo o pagamento com o banco…'
+                    : 'Pague e a confirmação chega sozinha, sem mandar comprovante.'}
                 </span>
                 <div className="ri-pix__bts">
                   <button onClick={() => setCopiado(true)}>
-                    <Copy size={13} />{" "}
-                    {copiado ? "Código copiado" : "Copiar código Pix"}
+                    <Copy size={13} />{' '}
+                    {copiado ? 'Código copiado' : 'Copiar código Pix'}
                   </button>
                   <button
                     className="ri-pix__sim"
-                    disabled={pix === "conferindo"}
+                    disabled={pix === 'conferindo'}
                     onClick={pagar}
                   >
                     Simular pagamento
@@ -1073,7 +1216,7 @@ export default function Rita({ onEnviar, verPainel }) {
           Ver como a Rita recebe →
         </button>
       </div>
-    );
+    )
   }
 
   return (
@@ -1083,17 +1226,18 @@ export default function Rita({ onEnviar, verPainel }) {
         <em className="ri-aberta">
           <i /> <span>Encomendas</span> abertas
         </em>
+        {tela === 'inicio' && <Escorre />}
       </header>
 
-      {tela === "encomenda" && (
+      {tela === 'encomenda' && (
         <Encomenda
           inicio={inicio}
-          onVoltar={() => setTela("inicio")}
+          onVoltar={() => setTela('inicio')}
           onConfirmar={confirmar}
         />
       )}
 
-      {tela === "inicio" && (
+      {tela === 'inicio' && (
         <>
           <section className="ri-hero">
             <div className="ri-arco">
@@ -1103,7 +1247,7 @@ export default function Rita({ onEnviar, verPainel }) {
                   muted
                   loop
                   playsInline
-                  poster={FOTO("coracao")}
+                  poster={FOTO('coracao')}
                   aria-label="Torta sendo cortada"
                 >
                   <source src={VIDEO.webm} type="video/webm" />
@@ -1113,7 +1257,7 @@ export default function Rita({ onEnviar, verPainel }) {
                 TOPO.map(([id, alt], i) => (
                   <img
                     key={alt}
-                    className={`ri-slide ${i === slide ? "on" : ""} ${id ? "" : "ri-slide--rita"}`}
+                    className={`ri-slide ${i === slide ? 'on' : ''} ${id ? '' : 'ri-slide--rita'}`}
                     src={id ? FOTO(id) : RITA_FOTO}
                     alt={alt}
                     aria-hidden={i !== slide}
@@ -1181,7 +1325,7 @@ export default function Rita({ onEnviar, verPainel }) {
                     className="ri-cor"
                     style={{ animationDelay: `${i * -1}s` }}
                   >
-                    {String(i + 1).padStart(2, "0")}
+                    {String(i + 1).padStart(2, '0')}
                   </small>
                   <b>{tt}</b>
                   <p>{d}</p>
@@ -1192,13 +1336,7 @@ export default function Rita({ onEnviar, verPainel }) {
               <CreditCard size={15} aria-hidden="true" /> Cartão na maquininha:
               em breve.
             </p>
-            <div className="ri-calda" aria-hidden="true">
-              {[0, 1, 2, 3].map((k) => (
-                <svg key={k} viewBox="0 0 400 40" preserveAspectRatio="none">
-                  <path d={CALDA} />
-                </svg>
-              ))}
-            </div>
+            <Escorre extra="ri-calda" />
           </section>
 
           <section className="ri-bloco">
@@ -1227,7 +1365,7 @@ export default function Rita({ onEnviar, verPainel }) {
             <button
               className="ri-zap"
               onClick={() =>
-                avisa("No site de verdade, isso abre o WhatsApp da Rita.")
+                avisa('No site de verdade, isso abre o WhatsApp da Rita.')
               }
             >
               <MessageCircle size={18} /> Falar com a Rita
@@ -1238,5 +1376,5 @@ export default function Rita({ onEnviar, verPainel }) {
       )}
       {aviso && <div className="ri-aviso">{aviso}</div>}
     </div>
-  );
+  )
 }
