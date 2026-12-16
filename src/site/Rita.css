@@ -166,9 +166,9 @@
 }
 .ri-escorre i {
   position: absolute;
-  width: 9px;
-  height: 9px;
-  margin: -5px 0 0 -4.5px;
+  width: 10px;
+  height: 10px;
+  margin: -5.5px 0 0 -5px;
   opacity: 0;
   animation: ri-pingo 6s infinite;
 }

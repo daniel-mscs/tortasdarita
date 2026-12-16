@@ -481,9 +481,12 @@ function Marca() {
 // [x em %, ponta da gota em %, atraso, duração] (x e ponta batem com o CALDA)
 const PINGOS = [
   [93, 75, 0, 6.2],
-  [65.5, 95, 2.4, 7],
-  [37.5, 80, 4.1, 5.6],
-  [10, 90, 1.2, 6.6],
+  [79.5, 50, 3.1, 4.8],
+  [65.5, 95, 1.6, 7],
+  [51, 55, 4.4, 5.2],
+  [37.5, 80, 0.7, 5.6],
+  [24, 60, 2.6, 4.6],
+  [10, 90, 3.7, 6.6],
 ]
 // reflexo de luz em cada gota da calda (dá o brilho de ganache)
 const BRILHOS = GOTAS.map(([x, w, l]) => [
