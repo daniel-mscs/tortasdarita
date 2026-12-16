@@ -506,16 +506,22 @@ function Escorre({ extra = '', fina = false }) {
               <ellipse key={x} cx={x} cy={y} rx={rx} ry={ry} />
             ))}
           </svg>
-          {PINGOS.map(([x, y, a, d], i) => (
-            <i
-              key={i}
-              style={{
-                left: `${x}%`,
-                top: `${y}%`,
-                animationDelay: `${a + k * 0.9}s`,
-                animationDuration: `${d}s`,
-              }}
-            />
+          {/* dois grupos: um só cai e outro só sobe; aparece o grupo da
+              direção em que a página está indo, então nenhuma gota vira no ar */}
+          {['cai', 'sobe'].map((g, n) => (
+            <b key={g} className={`ri-pingos ri-pingos--${g}`}>
+              {PINGOS.map(([x, y, a, d], i) => (
+                <i
+                  key={i}
+                  style={{
+                    left: `${x}%`,
+                    top: `${y}%`,
+                    animationDelay: `${a + k * 0.9 + n * 1.7}s`,
+                    animationDuration: `${d}s`,
+                  }}
+                />
+              ))}
+            </b>
           ))}
         </span>
       ))}
@@ -1330,7 +1336,7 @@ export default function Rita({ onEnviar, verPainel, cardapio }) {
         const dir = dy > 0 ? '1' : '-1'
         if (raiz.style.getPropertyValue('--ri-dir') !== dir) atual = 1
         raiz.style.setProperty('--ri-dir', dir)
-        raiz.style.setProperty('--ri-pingo', dir)
+        if (Math.abs(dy) > 3) raiz.style.setProperty('--ri-pingo', dir)
       }
       atual = Math.max(atual, 1 + Math.min(1.6, v * 1.6))
       raiz.style.setProperty('--ri-estica', atual.toFixed(2))
