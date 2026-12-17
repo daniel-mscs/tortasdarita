@@ -918,19 +918,19 @@ const ZAP_RITA = '5555991975065'
 // Chave Pix da Rita (exemplo: o celular dela)
 const PIX_CHAVE = '(55) 99626-9461'
 function resumoPedido(p, abertura) {
-  const linhas = [`Oi, Rita! Aqui é ${p.completo}.`, ...abertura, '']
+  const linhas = [`Oi, Rita! Aqui é ${p.completo}. 🎂`, ...abertura, '']
   linhas.push(`Torta: ${p.titulo}`)
   linhas.push(`Massa e recheio: ${p.detalhe.split(' · ')[0]}`)
   if (p.tema) linhas.push(`Tema: ${p.tema}`)
   if (p.obs) linhas.push(`Obs.: ${p.obs}`)
   linhas.push(`Retirada: ${p.quando}`)
-  return `https://wa.me/${ZAP_RITA}?text=${encodeURIComponent(linhas.join('\n'))}`
+  return `https://api.whatsapp.com/send?phone=${ZAP_RITA}&text=${encodeURIComponent(linhas.join('\n'))}`
 }
 // Depois de pagar: manda o pedido e avisa que o comprovante vai em seguida
 const mensagemPago = (p) =>
   resumoPedido(p, [
     'Fiz minha encomenda pelo site e já paguei o sinal de 50% no Pix.',
-    'Vou mandar o comprovante aqui embaixo.',
+    'Vou mandar o comprovante aqui embaixo 👇',
   ])
 // Antes de pagar: pergunta o valor
 const mensagemValor = (p) =>
@@ -1343,7 +1343,7 @@ function Encomenda({ inicio, cardapio, onVoltar, onConfirmar }) {
           </label>
           <a
             className="ri-ref"
-            href={`https://wa.me/${ZAP_RITA}?text=${encodeURIComponent('Oi, Rita! Estou fazendo minha encomenda pelo site e quero te mandar uma foto de referência da torta.')}`}
+            href={`https://api.whatsapp.com/send?phone=${ZAP_RITA}&text=${encodeURIComponent('Oi, Rita! Estou fazendo minha encomenda pelo site e quero te mandar uma foto de referência da torta 👇')}`}
             target="_blank"
             rel="noopener noreferrer"
           >
@@ -1736,7 +1736,7 @@ function MeusPedidos({ pedidos, onVoltar, onEncomendar }) {
                 )}
                 <a
                   className="ri-meu__zap"
-                  href={`https://wa.me/${ZAP_RITA}?text=${encodeURIComponent(`Oi, Rita! Aqui é ${p.completo || p.nome}. Sobre a minha encomenda: ${p.titulo} (${p.quando})`)}`}
+                  href={`https://api.whatsapp.com/send?phone=${ZAP_RITA}&text=${encodeURIComponent(`Oi, Rita! Aqui é ${p.completo || p.nome}. Sobre a minha encomenda: ${p.titulo} (${p.quando})`)}`}
                   target="_blank"
                   rel="noopener noreferrer"
                 >
