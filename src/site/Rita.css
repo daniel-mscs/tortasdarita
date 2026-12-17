@@ -2688,107 +2688,197 @@
   }
 }
 
-/* Língua de sogra saindo dos cantos */
-.ri-sogra {
+/* Massas: o miolo cortado no topo do cartão */
+.ri-massas {
+  gap: 8px;
+}
+.ri-massas button {
+  padding: 0 8px 12px;
+  overflow: hidden;
+  isolation: isolate;
+  justify-items: stretch;
+}
+.ri-massas__foto {
+  position: relative;
+  display: block;
+  margin: 0 -8px 8px;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+}
+.ri-massas__foto > svg,
+.ri-massas__foto > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: scale 0.6s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+.ri-massas__foto::after {
+  content: '';
   position: absolute;
-  bottom: 8%;
-  width: min(62vw, 280px);
-  overflow: visible;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 50%, #0000002e);
+  box-shadow: inset 0 -1px 0 #0000001a;
 }
-.ri-sogra--esq {
-  left: -6px;
-  rotate: -28deg;
-  transform-origin: 0 50%;
+.ri-massas button:hover .ri-massas__foto > *,
+.ri-massas button.on .ri-massas__foto > svg,
+.ri-massas button.on .ri-massas__foto > img {
+  scale: 1.18;
 }
-.ri-sogra--dir {
-  right: -6px;
-  scale: -1 1;
-  rotate: 28deg;
-  transform-origin: 100% 50%;
-  top: 30%;
-  bottom: auto;
+.ri-massas__ok {
+  position: absolute;
+  z-index: 1;
+  top: 7px;
+  left: 7px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: #ffffff66;
+  color: #fff;
+  box-shadow: 0 2px 6px #0004;
+  transition: background 0.2s;
 }
-.ri-sogra__bocal {
-  fill: #fff4ea;
-  stroke: #c79b4a;
-  stroke-width: 2;
+.ri-massas button.on .ri-massas__ok {
+  background: var(--ri-rosa);
+  animation: ri-pulinho 0.45s cubic-bezier(0.3, 1.8, 0.5, 1);
 }
-.ri-sogra__anel {
-  fill: #c79b4a;
+.ri-massas b {
+  font-size: 15px;
 }
-.ri-sogra__papel,
-.ri-sogra__listra {
-  fill: none;
-  stroke-linecap: round;
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  animation: ri-sopra 1.3s 0.3s ease-in-out 2 both;
+.ri-massas small {
+  padding: 0 2px;
 }
-.ri-sogra__papel {
-  stroke: #b12d63;
-  stroke-width: 16;
-}
-.ri-sogra__listra {
-  stroke: #f08db4;
-  stroke-width: 5;
-}
-.ri-sogra--dir .ri-sogra__papel {
-  stroke: #c79b4a;
-}
-.ri-sogra--dir .ri-sogra__listra {
-  stroke: #fff4ea;
-}
-.ri-sogra--dir .ri-sogra__papel,
-.ri-sogra--dir .ri-sogra__listra,
-.ri-sogra--dir .ri-sogra__pena {
-  animation-delay: 0.7s;
-}
-.ri-sogra__pena {
-  fill: #f08db4;
-  opacity: 0;
-  animation: ri-sopra-pena 1.3s 0.3s ease-in-out 2 both;
-}
-/* o bocal entra e sai junto */
-.ri-sogra {
-  animation: ri-sogra-entra 3.4s ease-in-out both;
-}
-.ri-sogra--dir {
-  animation-delay: 0.4s;
-}
-@keyframes ri-sopra {
-  0%,
-  100% {
-    stroke-dashoffset: 1;
-  }
-  45%,
-  60% {
-    stroke-dashoffset: 0;
+@media (prefers-reduced-motion: reduce) {
+  .ri-massas__foto > * {
+    transition: none;
   }
 }
-@keyframes ri-sopra-pena {
-  0%,
-  35%,
-  70%,
-  100% {
-    opacity: 0;
-  }
-  45%,
-  60% {
-    opacity: 1;
-  }
+
+/* Sinal manual: chave Pix, 3 passos e o botão do comprovante */
+.ri-sinal {
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+  border-radius: 18px;
+  background: #b12d630a;
+  border: 1px solid var(--ri-linha);
+  text-align: left;
 }
-@keyframes ri-sogra-entra {
-  0% {
-    translate: -40px 0;
-    opacity: 0;
-  }
-  8%,
-  88% {
-    translate: 0 0;
-    opacity: 1;
-  }
-  100% {
-    translate: -40px 0;
-    opacity: 0;
-  }
+.ri-sinal__tit {
+  font:
+    700 16px 'Playfair Display',
+    serif;
+  text-align: center;
+}
+.ri-sinal__passos {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ri-sinal__passos li {
+  display: grid;
+  grid-template-columns: 24px 1fr;
+  gap: 10px;
+  align-items: start;
+}
+.ri-sinal__passos i {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--ri-rosa);
+  color: #fff;
+  font:
+    800 12px 'Manrope',
+    sans-serif;
+  font-style: normal;
+}
+.ri-sinal__passos li > div {
+  display: grid;
+  gap: 3px;
+}
+.ri-sinal__passos b {
+  font-size: 13px;
+}
+.ri-sinal__passos span {
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--ri-tx2);
+}
+.ri-chave {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 0 8px;
+  margin-top: 4px;
+  padding: 8px 8px 8px 12px;
+  border: 1.5px dashed #b12d6355;
+  border-radius: 12px;
+  background: #fff;
+}
+.ri-chave small {
+  grid-column: 1;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ri-tx2);
+}
+.ri-chave code {
+  grid-column: 1;
+  font:
+    800 15px 'Manrope',
+    sans-serif;
+  color: var(--ri-tx);
+}
+.ri-chave button {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ri-rosa);
+  color: #fff;
+  font:
+    700 12px 'Manrope',
+    sans-serif;
+}
+.ri-sinal__valor,
+.ri-pix__denovo {
+  justify-self: start;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--ri-rosa);
+}
+.ri-sinal .ri-zap {
+  justify-self: center;
+}
+.ri-pix--ok .ri-pix__denovo {
+  display: inline-block;
+  margin-top: 6px;
+}
+.ri-chave code {
+  white-space: nowrap;
+  font-size: 14px;
+}
+.ri-chave small {
+  white-space: nowrap;
+}
+.ri-sinal .ri-zap,
+.ri-sinal__valor,
+.ri-pix__denovo {
+  text-decoration: none;
+}
+.ri-sinal .ri-zap {
+  white-space: nowrap;
+  padding: 13px 18px;
 }

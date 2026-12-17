@@ -12,7 +12,6 @@ import {
   LockKeyhole,
   MessageCircle,
   NotebookPen,
-  QrCode,
   X,
   Search,
   Sparkles,
@@ -634,52 +633,9 @@ const CONFETE = Array.from({ length: 34 }, (_, i) => ({
   r: sorte(i * 11 + 4) * 360,
   c: ['#b12d63', '#f08db4', '#c79b4a', '#6b3a2a', '#fff4ea', '#e2558f'][i % 6],
 }))
-// Língua de sogra que sai do canto, apita duas vezes e enrola de volta
-function LinguaDeSogra({ lado }) {
-  return (
-    <svg className={`ri-sogra ri-sogra--${lado}`} viewBox="0 0 220 60">
-      {/* bocal */}
-      <rect
-        x="0"
-        y="22"
-        width="26"
-        height="16"
-        rx="4"
-        className="ri-sogra__bocal"
-      />
-      <rect
-        x="22"
-        y="19"
-        width="8"
-        height="22"
-        rx="3"
-        className="ri-sogra__anel"
-      />
-      {/* papel esticando (listras por cima) */}
-      <path
-        d="M30 30 C70 22 110 38 150 28 S196 30 206 30"
-        pathLength="1"
-        className="ri-sogra__papel"
-      />
-      <path
-        d="M30 30 C70 22 110 38 150 28 S196 30 206 30"
-        pathLength="1"
-        className="ri-sogra__listra"
-      />
-      {/* pena na ponta */}
-      <g className="ri-sogra__pena">
-        <path d="M206 30 q10 -10 14 -4 q-6 2 -14 4Z" />
-        <path d="M206 30 q10 10 14 4 q-6 -2 -14 -4Z" />
-      </g>
-    </svg>
-  )
-}
-
 function Confete() {
   return (
     <div className="ri-confete" aria-hidden="true">
-      <LinguaDeSogra lado="esq" />
-      <LinguaDeSogra lado="dir" />
       {CONFETE.map((p, i) => (
         <i
           key={i}
@@ -707,29 +663,77 @@ function corMassa(n) {
   if (/cenour/i.test(n)) return 'cenoura'
   return 'branca'
 }
-function FatiaMassa({ n }) {
+// Massa vista de perto: o miolo cortado, com a casquinha dourada em
+// cima, os furinhos do fermento e o mármore na mesclada. Se um dia
+// vierem fotos do Flow, entram em FOTOS_MASSA (public/fotos/massa-*.webp).
+const FOTOS_MASSA = []
+const slug = (n) =>
+  n
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim()
+    .replace(/\s+/g, '-')
+const MIOLO = {
+  branca: ['#f8e4c2', '#fff3dc', '#d79a52'],
+  chocolate: ['#5e301f', '#7a4330', '#3a1b10'],
+  mesclada: ['#f8e4c2', '#fff3dc', '#d79a52'],
+  red: ['#a3283a', '#c2414f', '#6d1622'],
+  cenoura: ['#eaa24c', '#f6c27a', '#b86c22'],
+}
+function MioloMassa({ n }) {
   const cor = corMassa(n)
+  const [base, luz, casca] = MIOLO[cor]
+  const id = useId()
   return (
-    <svg
-      className={`ri-fatia ri-fatia--${cor}`}
-      viewBox="0 0 70 44"
-      aria-hidden="true"
-    >
-      <path d="M6 40 L64 40 L64 14 L6 14 Z" className="ri-fatia__massa" />
+    <svg className="ri-miolo" viewBox="0 0 160 110" aria-hidden="true">
+      <defs>
+        <radialGradient id={`${id}l`} cx="35%" cy="40%" r="75%">
+          <stop offset="0" stopColor={luz} />
+          <stop offset="1" stopColor={base} />
+        </radialGradient>
+      </defs>
+      <rect width="160" height="110" fill={`url(#${id}l)`} />
       {cor === 'mesclada' && (
-        <path
-          d="M6 22c8-6 14 4 22-2s12-6 18 0 12 4 18-2v8c-6 6-12 2-18-2s-12 2-18 4-14-6-22 2Z"
-          className="ri-fatia__mescla"
-        />
+        <g fill="#5e301f" opacity="0.92">
+          <path d="M-5 52c20-16 34 8 54-4s30-22 52-6 34 10 64-6v16c-26 18-42 6-62-6s-34 4-52 14-36-4-56 8Z" />
+          <path
+            d="M-5 88c22-8 30 6 50 0s26-14 44-6 30 8 76-4v10c-40 14-56 4-74-2s-30 10-50 10-28-8-46 0Z"
+            opacity="0.8"
+          />
+        </g>
       )}
-      <rect x="6" y="26" width="58" height="4" className="ri-fatia__recheio" />
-      <path
-        d="M4 14c0-6 4-9 9-9h44c5 0 9 3 9 9Z"
-        className="ri-fatia__cobertura"
-      />
-      {[14, 26, 38, 50].map((x) => (
-        <circle key={x} cx={x} cy="6" r="1.4" className="ri-fatia__confeito" />
+      {/* furinhos do miolo */}
+      {Array.from({ length: 70 }, (_, i) => {
+        const x = sorte(i * 3 + 7) * 160
+        const y = 18 + sorte(i * 5 + 11) * 92
+        const r = 0.8 + sorte(i * 7 + 13) * 2.2
+        return (
+          <ellipse
+            key={i}
+            cx={x}
+            cy={y}
+            rx={r * 1.3}
+            ry={r}
+            fill="#00000024"
+            transform={`rotate(${sorte(i) * 60 - 30} ${x} ${y})`}
+          />
+        )
+      })}
+      {Array.from({ length: 28 }, (_, i) => (
+        <circle
+          key={i}
+          cx={sorte(i * 13 + 2) * 160}
+          cy={20 + sorte(i * 17 + 5) * 88}
+          r="0.9"
+          fill="#ffffff55"
+        />
       ))}
+      {/* casquinha dourada em cima */}
+      <path
+        d="M0 0h160v13c-12 3-20-2-32 1s-20 3-32 0-20-2-32 1-22 2-34-1-20 0-30 2Z"
+        fill={casca}
+      />
     </svg>
   )
 }
@@ -850,21 +854,30 @@ function Escorre({ extra = '', fina = false }) {
   )
 }
 
-// WhatsApp da Rita e a mensagem que o cliente manda depois de pagar o sinal
-const ZAP_RITA = '5555996269461'
-function mensagemPago(p) {
-  const linhas = [
-    `Oi, Rita! Aqui é ${p.completo}. 🎂`,
-    'Fiz minha encomenda pelo site e já paguei o sinal no Pix.',
-    '',
-    `Torta: ${p.titulo}`,
-    `Massa e recheio: ${p.detalhe.split(' · ')[0]}`,
-  ]
+// WhatsApp que recebe as mensagens. TESTE: número do Daniel.
+// Antes de entregar, voltar pro da Rita: '5555996269461'
+const ZAP_RITA = '5555991975065'
+// Chave Pix da Rita (exemplo: o celular dela)
+const PIX_CHAVE = '(55) 99626-9461'
+function resumoPedido(p, abertura) {
+  const linhas = [`Oi, Rita! Aqui é ${p.completo}. 🎂`, ...abertura, '']
+  linhas.push(`Torta: ${p.titulo}`)
+  linhas.push(`Massa e recheio: ${p.detalhe.split(' · ')[0]}`)
   if (p.tema) linhas.push(`Tema: ${p.tema}`)
   linhas.push(`Retirada: ${p.quando}`)
   return `https://wa.me/${ZAP_RITA}?text=${encodeURIComponent(linhas.join('\n'))}`
 }
-
+// Depois de pagar: manda o pedido e avisa que o comprovante vai em seguida
+const mensagemPago = (p) =>
+  resumoPedido(p, [
+    'Fiz minha encomenda pelo site e já paguei o sinal de 50% no Pix.',
+    'Vou mandar o comprovante aqui embaixo 👇',
+  ])
+// Antes de pagar: pergunta o valor
+const mensagemValor = (p) =>
+  resumoPedido(p, [
+    'Fiz minha encomenda pelo site. Qual fica o valor pra eu pagar o sinal?',
+  ])
 // Única cliente cadastrada na demo: só esse CPF entra como "já sou cliente"
 const CPF_EXEMPLO = '529.982.247-25'
 
@@ -1139,7 +1152,16 @@ function Encomenda({ inicio, cardapio, onVoltar, onConfirmar }) {
                 aria-pressed={t.massa === m.n}
                 onClick={() => muda('massa', m.n)}
               >
-                <FatiaMassa n={m.n} />
+                <span className="ri-massas__foto">
+                  {FOTOS_MASSA.includes(slug(m.n)) ? (
+                    <img src={`/fotos/massa-${slug(m.n)}.webp`} alt="" />
+                  ) : (
+                    <MioloMassa n={m.n} />
+                  )}
+                  <span className="ri-massas__ok">
+                    {t.massa === m.n && <Check size={13} strokeWidth={3} />}
+                  </span>
+                </span>
                 <b>{m.n}</b>
                 {m.d && <small>{m.d}</small>}
               </button>
@@ -1682,7 +1704,8 @@ export default function Rita({ onEnviar, verPainel, cardapio }) {
   const [pedido, setPedido] = useState(null)
   const [palavra, setPalavra] = useState(0)
   const [copiado, setCopiado] = useState(false)
-  // Pix automático: aguardando → conferindo → pago
+  // Pix manual: aguardando → enviado (a pessoa pagou e mandou o
+  // comprovante no WhatsApp; a Rita confere e confirma no painel)
   const [pix, setPix] = useState('aguardando')
   const [aviso, setAviso] = useState('')
   const [slide, setSlide] = useState(0)
@@ -1770,38 +1793,41 @@ export default function Rita({ onEnviar, verPainel, cardapio }) {
     setAviso(t)
     setTimeout(() => setAviso(''), 2600)
   }
-  // A encomenda vai pro painel quando o Pix cai (confirmada sozinha) ou,
-  // se a pessoa pular o pagamento, como "aguardando sinal"
+  // A encomenda vai pro painel na hora como pendente. Quando a pessoa
+  // avisa que pagou, ela fica marcada pra Rita conferir o comprovante.
   function confirmar(e) {
     setPedido({ ...e, completo: e.nome, nome: e.nome.split(' ')[0] })
     setPix('aguardando')
+    setCopiado(false)
     sobe()
     setTela('feito')
   }
-  function envia(pago) {
+  function envia(pagou) {
     onEnviar({
       nome: pedido.nome,
       titulo: pedido.titulo,
-      detalhe: pago
+      detalhe: pagou
         ? pedido.detalhe.replace(
             'aguardando sinal de 50%',
-            'sinal pago no Pix (automático)',
+            'comprovante do Pix enviado no WhatsApp · conferir',
           )
         : pedido.detalhe,
       quando: pedido.quando,
       valor: 0,
-      st: pago ? 'confirmado' : 'pendente',
+      st: 'pendente',
     })
   }
-  function pagar() {
-    setPix('conferindo')
-    setTimeout(() => {
-      setPix('pago')
-      envia(true)
-    }, 1800)
+  function avisouPagamento() {
+    if (pix === 'enviado') return
+    setPix('enviado')
+    envia(true)
+  }
+  function copiaChave() {
+    navigator.clipboard?.writeText(PIX_CHAVE).catch(() => {})
+    setCopiado(true)
   }
   function painel() {
-    if (pix !== 'pago') envia(false)
+    if (pix !== 'enviado') envia(false)
     verPainel()
   }
 
@@ -1809,7 +1835,7 @@ export default function Rita({ onEnviar, verPainel, cardapio }) {
     return (
       <div className="ri ri--centro ri-feito">
         {/* chuva de confete ao chegar e de novo quando o Pix cai */}
-        <Confete key={pix === 'pago' ? 'pago' : 'feito'} />
+        <Confete key={pix} />
         <Marca />
         <div className="ri-ticket">
           <div className="ri-ticket__topo">
@@ -1822,10 +1848,12 @@ export default function Rita({ onEnviar, verPainel, cardapio }) {
               />
             )}
             <FatiaMontada massa={pedido.massa} recheios={pedido.recheios} />
-            <span className={`ri-ticket__selo ${pix === 'pago' ? 'ok' : ''}`}>
-              {pix === 'pago' ? (
+            <span
+              className={`ri-ticket__selo ${pix === 'enviado' ? 'ok' : ''}`}
+            >
+              {pix === 'enviado' ? (
                 <>
-                  <Check size={13} strokeWidth={3} /> Confirmada
+                  <Check size={13} strokeWidth={3} /> Comprovante enviado
                 </>
               ) : (
                 'Anotada'
@@ -1834,14 +1862,14 @@ export default function Rita({ onEnviar, verPainel, cardapio }) {
           </div>
           <div className="ri-ticket__corpo">
             <small>
-              {pix === 'pago' ? 'ENCOMENDA CONFIRMADA' : 'ENCOMENDA ANOTADA'}
+              {pix === 'enviado' ? 'PAGAMENTO AVISADO' : 'ENCOMENDA ANOTADA'}
             </small>
             <h3>
               <em className="ag-pulsa">Obrigada</em>, {pedido.nome}!
             </h3>
             <p className="ri-ticket__sub">
-              {pix === 'pago'
-                ? 'A sua torta já está na agenda da Rita. Agora é só esperar o dia!'
+              {pix === 'enviado'
+                ? 'Agora é com a Rita: ela confere o Pix e confirma a sua data por lá.'
                 : 'A Rita já recebeu o seu pedido. Falta só o sinal pra garantir a data.'}
             </p>
             <ul className="ri-vitrine__sabores">
@@ -1871,74 +1899,83 @@ export default function Rita({ onEnviar, verPainel, cardapio }) {
           </div>
           <div className="ri-ticket__corte" aria-hidden="true" />
           <div className="ri-ticket__corpo ri-ticket__corpo--pix">
-            {pix === 'pago' ? (
+            {pix === 'enviado' ? (
               <div className="ri-pix ri-pix--ok" role="status">
                 <span className="ri-ok">
                   <Check size={30} strokeWidth={3} />
                 </span>
                 <div>
                   <b>
-                    Sinal recebido! <em className="ri-cor">Data garantida.</em>
+                    Prontinho! <em className="ri-cor">Pedido enviado.</em>
                   </b>
                   <span>
-                    O Pix caiu e a sua encomenda já entrou confirmada na agenda
-                    da Rita.
+                    Não esqueça de mandar a foto do comprovante na conversa com
+                    a Rita. Assim que ela conferir, a sua data fica garantida.
                   </span>
+                  <a
+                    className="ri-pix__denovo"
+                    href={mensagemPago(pedido)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Abrir a conversa de novo
+                  </a>
                 </div>
               </div>
-            ) : null}
-            {pix === 'pago' ? (
-              <div className="ri-avisar">
-                <b>Agora, mande um oi pra Rita</b>
-                <span>
-                  A mensagem já vai pronta com o resumo da sua torta. É por lá
-                  que vocês combinam os detalhes.
-                </span>
+            ) : (
+              <div className="ri-sinal">
+                <b className="ri-sinal__tit">Garanta a sua data com o sinal</b>
+                <ol className="ri-sinal__passos">
+                  <li>
+                    <i>1</i>
+                    <div>
+                      <b>Faça o Pix de 50% do valor</b>
+                      <span className="ri-chave">
+                        <small>Chave Pix · celular</small>
+                        <code>{PIX_CHAVE}</code>
+                        <button onClick={copiaChave}>
+                          <Copy size={13} /> {copiado ? 'Copiada!' : 'Copiar'}
+                        </button>
+                      </span>
+                      <a
+                        className="ri-sinal__valor"
+                        href={mensagemValor(pedido)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        Ainda não sabe o valor? Pergunte pra Rita
+                      </a>
+                    </div>
+                  </li>
+                  <li>
+                    <i>2</i>
+                    <div>
+                      <b>Mande o comprovante pra Rita</b>
+                      <span>
+                        O WhatsApp abre com o resumo da sua torta. É só colar a
+                        foto do comprovante e enviar.
+                      </span>
+                    </div>
+                  </li>
+                  <li>
+                    <i>3</i>
+                    <div>
+                      <b>Ela confirma a sua data</b>
+                      <span>Respondendo por lá mesmo.</span>
+                    </div>
+                  </li>
+                </ol>
                 <a
                   className="ri-zap ri-pulsa-zap"
                   href={mensagemPago(pedido)}
                   target="_blank"
                   rel="noopener noreferrer"
+                  onClick={avisouPagamento}
                 >
-                  <MessageCircle size={18} /> Enviar mensagem pra Rita
+                  <MessageCircle size={18} /> Já paguei, enviar comprovante
                 </a>
               </div>
-            ) : (
-              <div className="ri-pix">
-                <QrCode
-                  size={54}
-                  strokeWidth={1.2}
-                  aria-hidden="true"
-                  className={pix === 'conferindo' ? 'ri-gira' : ''}
-                />
-                <div>
-                  <b>Sinal de 50% no Pix</b>
-                  <span>
-                    {pix === 'conferindo'
-                      ? 'Conferindo o pagamento com o banco…'
-                      : 'Pague e a confirmação chega sozinha, sem mandar comprovante.'}
-                  </span>
-                  <div className="ri-pix__bts">
-                    <button onClick={() => setCopiado(true)}>
-                      <Copy size={13} />{' '}
-                      {copiado ? 'Código copiado' : 'Copiar código Pix'}
-                    </button>
-                    <button
-                      className="ri-pix__sim"
-                      disabled={pix === 'conferindo'}
-                      onClick={pagar}
-                    >
-                      Simular pagamento
-                    </button>
-                  </div>
-                </div>
-              </div>
             )}
-            <p>
-              No site de verdade, o código Pix é gerado com o valor do sinal e
-              cai na conta da Rita. O banco avisa o site na hora e a encomenda
-              se confirma sozinha.
-            </p>
           </div>
         </div>
         <button className="demo-chama" onClick={painel}>
