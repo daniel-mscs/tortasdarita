@@ -3488,3 +3488,20 @@
     inset 0 0 0 1px var(--ri-rosa),
     0 10px 22px -14px #b12d63aa;
 }
+
+/* R de chantilly com rosinhas (Flow) no lugar da letra */
+.ri-marca > i {
+  width: 38px;
+  height: 38px;
+  background: radial-gradient(circle at 35% 30%, #d9497f, var(--ri-rosa) 70%);
+}
+.ri-marca > i img {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+  filter: drop-shadow(0 1px 1.5px #0005);
+  transition: rotate 0.4s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.ri-marca:hover > i img {
+  rotate: -8deg;
+}

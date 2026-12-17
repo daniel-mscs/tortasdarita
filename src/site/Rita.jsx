@@ -867,7 +867,9 @@ function Retirada({ quando, entrega }) {
 function Marca() {
   return (
     <span className="ri-marca">
-      <i aria-hidden="true">R</i>
+      <i aria-hidden="true">
+        <img src="/fotos/marca-r.webp" alt="" />
+      </i>
       <span>
         <b>Tortas da Rita</b>
         <small>confeitaria · há 12 anos</small>
