@@ -917,26 +917,68 @@ function Escorre({ extra = '', fina = false }) {
 const ZAP_RITA = '5555991975065'
 // Chave Pix da Rita (exemplo: o celular dela)
 const PIX_CHAVE = '(55) 99626-9461'
+// Mensagem organizada em blocos (o *texto* sai em negrito no WhatsApp)
 function resumoPedido(p, abertura) {
-  const linhas = [`Oi, Rita! Aqui é ${p.completo}. 🎂`, ...abertura, '']
-  linhas.push(`Torta: ${p.titulo}`)
-  linhas.push(`Massa e recheio: ${p.detalhe.split(' · ')[0]}`)
-  if (p.tema) linhas.push(`Tema: ${p.tema}`)
-  if (p.obs) linhas.push(`Obs.: ${p.obs}`)
-  linhas.push(`Retirada: ${p.quando}`)
+  const [modelo, tam] = p.titulo.split(' · ')
+  const linhas = [`Oi, Rita! Aqui é *${p.completo}* 🎂`, '', ...abertura, '']
+  linhas.push('*MINHA ENCOMENDA*')
+  linhas.push(`🎂 Torta: ${modelo}`)
+  if (tam)
+    linhas.push(
+      `📏 Tamanho: ${tam}${p.fatias ? ` (até ${p.fatias} fatias)` : ''}`,
+    )
+  if (p.massa) {
+    linhas.push(`🧁 Massa: ${p.massa}`)
+    linhas.push('🍓 Recheios:')
+    p.recheios.forEach((r, i) =>
+      linhas.push(`   • ${r}${i === LIMITE_RECHEIO ? ' (extra)' : ''}`),
+    )
+  } else linhas.push(`🧁 Sabor: ${p.detalhe.split(' · ')[0]}`)
+  if (p.tema) linhas.push(`🎨 Tema: ${p.tema}`)
+  if (p.obs) linhas.push(`📝 Obs.: ${p.obs}`)
+  linhas.push('')
+  linhas.push(`📅 Retirada: ${p.quando}`)
+  linhas.push(`📍 Local: ${RETIRADA.local} · ${RETIRADA.endereco}`)
   return `https://api.whatsapp.com/send?phone=${ZAP_RITA}&text=${encodeURIComponent(linhas.join('\n'))}`
 }
 // Depois de pagar: manda o pedido e avisa que o comprovante vai em seguida
 const mensagemPago = (p) =>
   resumoPedido(p, [
-    'Fiz minha encomenda pelo site e já paguei o sinal de 50% no Pix.',
-    'Vou mandar o comprovante aqui embaixo 👇',
+    'Fiz minha encomenda pelo site e já paguei o *sinal de 50%* no Pix.',
+    'O comprovante vai logo abaixo 👇',
   ])
 // Antes de pagar: pergunta o valor
 const mensagemValor = (p) =>
   resumoPedido(p, [
-    'Fiz minha encomenda pelo site. Qual fica o valor pra eu pagar o sinal?',
+    'Fiz minha encomenda pelo site. *Qual fica o valor* pra eu pagar o sinal?',
   ])
+
+// Massa numa linha e os recheios em lista embaixo, cada um com a cor
+function Composicao({ massa, recheios }) {
+  return (
+    <dl className="ri-comp">
+      <div>
+        <dt>Massa</dt>
+        <dd>
+          <span style={{ '--sabor': COR_MASSA[corMassa(massa)] }}>{massa}</span>
+        </dd>
+      </div>
+      <div>
+        <dt>{recheios.length > 1 ? 'Recheios' : 'Recheio'}</dt>
+        <dd>
+          <ul>
+            {recheios.map((r, i) => (
+              <li key={r} style={{ '--sabor': corRecheio(r) }}>
+                {r}
+                {i === LIMITE_RECHEIO && <small>extra</small>}
+              </li>
+            ))}
+          </ul>
+        </dd>
+      </div>
+    </dl>
+  )
+}
 
 // Encomenda em etapas: como continuar → torta → data → dados → revisão
 function Encomenda({ inicio, cardapio, onVoltar, onConfirmar }) {
@@ -1505,17 +1547,7 @@ function Encomenda({ inicio, cardapio, onVoltar, onConfirmar }) {
                 {tamanhos.find((x) => x.n === t.tamanho) &&
                   ` · até ${tamanhos.find((x) => x.n === t.tamanho).f} fatias`}
               </p>
-              <ul className="ri-vitrine__sabores">
-                <li style={{ '--sabor': COR_MASSA[corMassa(t.massa)] }}>
-                  Massa {t.massa.toLowerCase()}
-                </li>
-                {t.recheios.map((r, i) => (
-                  <li key={r} style={{ '--sabor': corRecheio(r) }}>
-                    {r}
-                    {i === LIMITE_RECHEIO ? ' (extra)' : ''}
-                  </li>
-                ))}
-              </ul>
+              <Composicao massa={t.massa} recheios={t.recheios} />
               {t.tema && <p className="ri-vitrine__tema">“{t.tema}”</p>}
               {t.obs.trim() && (
                 <p className="ri-vitrine__obs">
@@ -1707,7 +1739,11 @@ function MeusPedidos({ pedidos, onVoltar, onEncomendar }) {
                   <b>{p.titulo}</b>
                   <span className="ri-meu__st">{rot}</span>
                 </header>
-                <p className="ri-meu__det">{p.detalhe.split(' · ')[0]}</p>
+                {p.massa ? (
+                  <Composicao massa={p.massa} recheios={p.recheios} />
+                ) : (
+                  <p className="ri-meu__det">{p.detalhe.split(' · ')[0]}</p>
+                )}
                 {p.tema && <p className="ri-meu__tema">“{p.tema}”</p>}
                 {p.obs && (
                   <p>
@@ -2076,6 +2112,9 @@ export default function Rita({
       detalhe: e.detalhe,
       tema: e.tema,
       obs: e.obs,
+      massa: e.massa,
+      recheios: e.recheios,
+      fatias: e.fatias,
       // o painel mostra isso em destaque no cartão da encomenda
       ideia: [e.tema, e.obs && `Obs.: ${e.obs}`].filter(Boolean).join(' · '),
       quando: e.quando,
@@ -2150,16 +2189,7 @@ export default function Rita({
                 ? 'Agora é com a Rita: ela confere o Pix e confirma a sua data por lá.'
                 : 'A Rita já recebeu o seu pedido. Falta só o sinal pra garantir a data.'}
             </p>
-            <ul className="ri-vitrine__sabores">
-              <li style={{ '--sabor': COR_MASSA[corMassa(pedido.massa)] }}>
-                Massa {pedido.massa.toLowerCase()}
-              </li>
-              {pedido.recheios.map((r) => (
-                <li key={r} style={{ '--sabor': corRecheio(r) }}>
-                  {r}
-                </li>
-              ))}
-            </ul>
+            <Composicao massa={pedido.massa} recheios={pedido.recheios} />
             <dl>
               <dt>Torta</dt>
               <dd>{pedido.titulo}</dd>
