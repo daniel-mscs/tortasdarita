@@ -2,6 +2,7 @@ import {
   ArrowLeft,
   ArrowRight,
   CakeSlice,
+  ClipboardList,
   CalendarHeart,
   Check,
   ChevronLeft,
@@ -10,6 +11,8 @@ import {
   CreditCard,
   Heart,
   LockKeyhole,
+  LogOut,
+  MapPin,
   MessageCircle,
   NotebookPen,
   X,
@@ -792,16 +795,56 @@ const mascaraCpf = (t) =>
     .replace(/(\d{3})(\d)/, '$1.$2')
     .replace(/(\d{3})(\d)/, '$1.$2')
     .replace(/(\d{3})(\d{1,2})$/, '$1-$2')
-// dígitos verificadores do CPF
-function cpfValido(t) {
-  const c = t.replace(/\D/g, '')
-  if (c.length !== 11 || /^(\d)\1+$/.test(c)) return false
-  const dv = (n) => {
-    let s = 0
-    for (let i = 0; i < n; i++) s += +c[i] * (n + 1 - i)
-    return ((s * 10) % 11) % 10
+// CPF: por enquanto aceita qualquer número com 11 dígitos (sem conferir
+// os dígitos verificadores, pra dar pra testar com número inventado)
+const cpfValido = (t) => t.replace(/\D/g, '').length === 11
+
+// Cadastro dos clientes e o CPF de quem está usando este celular, salvos
+// no navegador (no site de verdade vão pro banco da Rita)
+const lerJson = (k, padrao) => {
+  try {
+    return JSON.parse(localStorage.getItem(k)) ?? padrao
+  } catch {
+    return padrao
   }
-  return dv(9) === +c[9] && dv(10) === +c[10]
+}
+const clientes = () => lerJson('tr-clientes', {})
+function salvaCliente(c) {
+  localStorage.setItem(
+    'tr-clientes',
+    JSON.stringify({ ...clientes(), [c.cpf]: { nome: c.nome, fone: c.fone } }),
+  )
+}
+const cpfDoAparelho = () => localStorage.getItem('tr-eu') || ''
+const lembraCpf = (cpf) =>
+  cpf ? localStorage.setItem('tr-eu', cpf) : localStorage.removeItem('tr-eu')
+
+// Onde retira a torta (aparece depois do Pix e em Meus pedidos)
+const RETIRADA = {
+  local: 'Casa da Rita',
+  endereco: 'Rua Exemplo, 123 · Centro', // TROCAR pelo endereço da Rita
+  obs: 'Toque a campainha. Se atrasar, avise no WhatsApp.',
+}
+const mapaRetirada = () =>
+  `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(RETIRADA.endereco)}`
+function Retirada({ quando }) {
+  return (
+    <div className="ri-retirada">
+      <span className="ri-retirada__ic">
+        <MapPin size={18} />
+      </span>
+      <div>
+        <small>Onde retirar</small>
+        <b>{RETIRADA.local}</b>
+        <span>{RETIRADA.endereco}</span>
+        {quando && <span>{quando}</span>}
+        <em>{RETIRADA.obs}</em>
+        <a href={mapaRetirada()} target="_blank" rel="noopener noreferrer">
+          Abrir no mapa
+        </a>
+      </div>
+    </div>
+  )
 }
 
 function Marca() {
@@ -892,8 +935,6 @@ const mensagemValor = (p) =>
   resumoPedido(p, [
     'Fiz minha encomenda pelo site. Qual fica o valor pra eu pagar o sinal?',
   ])
-// Única cliente cadastrada na demo: só esse CPF entra como "já sou cliente"
-const CPF_EXEMPLO = '529.982.247-25'
 
 // Encomenda em etapas: como continuar → torta → data → dados → revisão
 function Encomenda({ inicio, cardapio, onVoltar, onConfirmar }) {
@@ -901,7 +942,8 @@ function Encomenda({ inicio, cardapio, onVoltar, onConfirmar }) {
   const [passo, setPasso] = useState(0)
   const [login, setLogin] = useState(false)
   const [entrando, setEntrando] = useState(false)
-  const [cpfLogin, setCpfLogin] = useState('')
+  const [cpfLogin, setCpfLogin] = useState(cpfDoAparelho)
+  const achado = clientes()[cpfLogin]
   const [t, setT] = useState({
     modelo: inicio.modelo || null,
     formato: 'Redonda',
@@ -925,8 +967,29 @@ function Encomenda({ inicio, cardapio, onVoltar, onConfirmar }) {
   const [dados, setDados] = useState({ nome: '', cpf: '', fone: '' })
   const [salvar, setSalvar] = useState(true)
   const [aceite, setAceite] = useState(false)
+  // Fatia flutuante no cantinho: aparece na primeira escolha de massa ou
+  // recheio, pula a cada nova escolha e some quando o resumo de baixo
+  // ("Sua fatia") já está na tela
+  const [toque, setToque] = useState(0)
+  const [suaNaTela, setSuaNaTela] = useState(false)
+  const suaRef = useRef(null)
+  useEffect(() => {
+    const el = suaRef.current
+    if (!el) return
+    const ob = new IntersectionObserver(
+      ([e]) => setSuaNaTela(e.isIntersecting),
+      {
+        threshold: 0.4,
+      },
+    )
+    ob.observe(el)
+    return () => ob.disconnect()
+  }, [passo])
 
-  const muda = (k, v) => setT((x) => ({ ...x, [k]: v }))
+  const muda = (k, v) => {
+    if (k === 'massa') setToque((n) => n + 1)
+    setT((x) => ({ ...x, [k]: v }))
+  }
   const sobe = () =>
     (document.querySelector('.demo__app') || window).scrollTo({ top: 0 })
   const vai = (p) => {
@@ -935,6 +998,7 @@ function Encomenda({ inicio, cardapio, onVoltar, onConfirmar }) {
   }
   const maxRecheio = LIMITE_RECHEIO + (t.extra ? 1 : 0)
   const recheio = (r) =>
+    setToque((n) => n + 1) ||
     muda(
       'recheios',
       t.recheios.includes(r)
@@ -952,8 +1016,6 @@ function Encomenda({ inicio, cardapio, onVoltar, onConfirmar }) {
     .join(' + ')
 
   const semSobrenome = dados.nome.trim() && !/\S+\s+\S+/.test(dados.nome.trim())
-  const cpfRuim =
-    dados.cpf.replace(/\D/g, '').length === 11 && !cpfValido(dados.cpf)
   const dadosOk =
     /\S+\s+\S+/.test(dados.nome.trim()) &&
     cpfValido(dados.cpf) &&
@@ -1039,7 +1101,7 @@ function Encomenda({ inicio, cardapio, onVoltar, onConfirmar }) {
                   onChange={(e) => setCpfLogin(mascaraCpf(e.target.value))}
                 />
               </label>
-              {cpfLogin.length === 14 && cpfLogin !== CPF_EXEMPLO && (
+              {cpfLogin.length === 14 && !achado && (
                 <em className="ri-login__erro" role="alert">
                   CPF não encontrado. Confira os números ou faça a sua primeira
                   encomenda.
@@ -1047,14 +1109,10 @@ function Encomenda({ inicio, cardapio, onVoltar, onConfirmar }) {
               )}
               <button
                 className="ri-bt ri-bt--p"
-                disabled={cpfLogin !== CPF_EXEMPLO}
+                disabled={!achado}
                 onClick={() => {
                   setLogin(true)
-                  setDados({
-                    nome: 'Fernanda Rocha Pereira',
-                    cpf: CPF_EXEMPLO,
-                    fone: '(55) 99812-3344',
-                  })
+                  setDados({ ...achado, cpf: cpfLogin })
                   vai(1)
                 }}
               >
@@ -1237,7 +1295,7 @@ function Encomenda({ inicio, cardapio, onVoltar, onConfirmar }) {
             <small>Um 3º recheio, com valor a combinar com a Rita</small>
           </button>
 
-          <div className="ri-sua">
+          <div className="ri-sua" ref={suaRef}>
             <FatiaMontada massa={t.massa} recheios={t.recheios} />
             <div>
               <b>
@@ -1378,11 +1436,6 @@ function Encomenda({ inicio, cardapio, onVoltar, onConfirmar }) {
               Coloque o nome completo, com sobrenome.
             </p>
           )}
-          {cpfRuim && (
-            <p className="ag-alerta" role="alert">
-              Esse CPF não parece certo. Confira os números.
-            </p>
-          )}
           <label className="ri-salvar">
             <input
               type="checkbox"
@@ -1460,6 +1513,27 @@ function Encomenda({ inicio, cardapio, onVoltar, onConfirmar }) {
         </div>
       )}
 
+      {passo === 1 && toque > 0 && (
+        <button
+          className={`ri-flutua ${suaNaTela ? 'some' : ''}`}
+          onClick={() =>
+            suaRef.current?.scrollIntoView({
+              behavior: 'smooth',
+              block: 'center',
+            })
+          }
+          aria-label="Ver a sua fatia"
+          tabIndex={suaNaTela ? -1 : 0}
+        >
+          <span className="ri-flutua__in" key={toque}>
+            <FatiaMontada massa={t.massa} recheios={t.recheios} />
+          </span>
+          <small>
+            Sua <em>fatia</em>
+          </small>
+        </button>
+      )}
+
       {passo > 0 && (
         <div className="ag-barra">
           {passo < 4 ? (
@@ -1474,9 +1548,15 @@ function Encomenda({ inicio, cardapio, onVoltar, onConfirmar }) {
             <button
               className="ag-bt"
               disabled={!pode}
-              onClick={() =>
+              onClick={() => {
+                if (salvar) {
+                  salvaCliente(dados)
+                  lembraCpf(dados.cpf)
+                }
                 onConfirmar({
                   nome: dados.nome,
+                  cpf: dados.cpf,
+                  fone: dados.fone,
                   titulo: `${modeloNome} · ${t.tamanho}`,
                   detalhe: `${t.massa} com ${nomesRecheio.toLowerCase()} · aguardando sinal de 50%`,
                   tema: t.tema.trim(),
@@ -1489,11 +1569,136 @@ function Encomenda({ inicio, cardapio, onVoltar, onConfirmar }) {
                   massa: t.massa,
                   recheios: t.recheios,
                 })
-              }
+              }}
             >
               Enviar encomenda
             </button>
           )}
+        </div>
+      )}
+    </div>
+  )
+}
+
+// Meus pedidos: o cliente entra com o CPF e vê as encomendas dele, em
+// que pé está cada uma e onde retirar
+const PASSO_PEDIDO = {
+  pendente: [1, 'Esperando o sinal', 'A Rita confere o Pix e confirma.'],
+  confirmado: [2, 'Confirmada', 'Data garantida! A Rita já está nela.'],
+  pronto: [3, 'Pronta pra retirar', 'Pode buscar no dia e horário marcados.'],
+  atendido: [4, 'Retirada', 'Bom proveito! 🎉'],
+  recusado: [0, 'Cancelada', 'Fale com a Rita se tiver dúvida.'],
+}
+function MeusPedidos({ pedidos, onVoltar, onEncomendar }) {
+  const [cpf, setCpf] = useState(cpfDoAparelho)
+  const [entrou, setEntrou] = useState(() => !!cpfDoAparelho())
+  const meus = pedidos.filter((p) => p.cpf === cpf).reverse()
+  const nome = clientes()[cpf]?.nome || meus[0]?.completo
+  const sair = () => {
+    lembraCpf('')
+    setCpf('')
+    setEntrou(false)
+  }
+  return (
+    <div className="ag ri-enc ri-meus">
+      <div className="ag-cab">
+        <button className="ag-voltar" onClick={onVoltar}>
+          <ArrowLeft size={16} /> Início
+        </button>
+        <h3>
+          Meus <em>pedidos</em>
+        </h3>
+        <span className="ag-seguro">
+          <LockKeyhole size={12} /> Só você vê, entrando com o seu CPF
+        </span>
+      </div>
+      {!entrou ? (
+        <div className="ag-corpo">
+          <div className="ag-modo ri-login">
+            <ClipboardList size={26} strokeWidth={1.7} />
+            <b>Entre com o seu CPF</b>
+            <label className="ag-campo">
+              Seu CPF
+              <input
+                inputMode="numeric"
+                placeholder="000.000.000-00"
+                value={cpf}
+                onChange={(e) => setCpf(mascaraCpf(e.target.value))}
+              />
+            </label>
+            <button
+              className="ri-bt ri-bt--p"
+              disabled={!cpfValido(cpf)}
+              onClick={() => {
+                lembraCpf(cpf)
+                setEntrou(true)
+              }}
+            >
+              Ver meus pedidos <ArrowRight size={15} />
+            </button>
+          </div>
+        </div>
+      ) : (
+        <div className="ag-corpo">
+          <div className="ri-meus__oi">
+            <span>
+              Oi{nome ? `, ${nome.split(' ')[0]}` : ''}!{' '}
+              <small>CPF {cpf}</small>
+            </span>
+            <button onClick={sair}>
+              <LogOut size={14} /> Sair
+            </button>
+          </div>
+          {!meus.length && (
+            <div className="ri-meus__vazio">
+              <CakeSlice size={30} strokeWidth={1.5} />
+              <b>Nenhuma encomenda com esse CPF ainda</b>
+              <button className="ri-bt ri-bt--p" onClick={onEncomendar}>
+                Fazer minha encomenda <ArrowRight size={15} />
+              </button>
+            </div>
+          )}
+          {meus.map((p) => {
+            const [n, rot, txt] = PASSO_PEDIDO[p.st] || PASSO_PEDIDO.pendente
+            return (
+              <article key={p.id} className={`ri-meu ri-meu--${p.st}`}>
+                <header>
+                  <b>{p.titulo}</b>
+                  <span className="ri-meu__st">{rot}</span>
+                </header>
+                <p className="ri-meu__det">{p.detalhe.split(' · ')[0]}</p>
+                {p.tema && <p className="ri-meu__tema">“{p.tema}”</p>}
+                {n > 0 && (
+                  <ol className="ri-meu__linha" aria-label="Andamento">
+                    {['Sinal', 'Confirmada', 'Pronta', 'Retirada'].map(
+                      (x, i) => (
+                        <li key={x} className={i < n ? 'ok' : ''}>
+                          <i />
+                          <span>{x}</span>
+                        </li>
+                      ),
+                    )}
+                  </ol>
+                )}
+                <p className="ri-meu__txt">
+                  {p.st === 'pendente' && p.avisou
+                    ? 'Você avisou que pagou. A Rita confere o comprovante e confirma.'
+                    : txt}
+                </p>
+                {p.st !== 'recusado' && p.st !== 'atendido' && (
+                  <Retirada quando={p.quando} />
+                )}
+                <a
+                  className="ri-meu__zap"
+                  href={`https://wa.me/${ZAP_RITA}?text=${encodeURIComponent(`Oi, Rita! Aqui é ${p.completo || p.nome}. Sobre a minha encomenda: ${p.titulo} (${p.quando})`)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <MessageCircle size={15} /> Falar com a Rita
+                </a>
+              </article>
+            )
+          })}
         </div>
       )}
     </div>
@@ -1712,7 +1917,13 @@ function Cardapio({ onEscolher }) {
   )
 }
 
-export default function Rita({ onEnviar, verPainel, cardapio }) {
+export default function Rita({
+  onEnviar,
+  onMudar,
+  pedidos = [],
+  verPainel,
+  cardapio,
+}) {
   const [tela, setTela] = useState('inicio')
   const [inicio, setInicio] = useState({})
   const [pedido, setPedido] = useState(null)
@@ -1810,39 +2021,43 @@ export default function Rita({ onEnviar, verPainel, cardapio }) {
   // A encomenda vai pro painel na hora como pendente. Quando a pessoa
   // avisa que pagou, ela fica marcada pra Rita conferir o comprovante.
   function confirmar(e) {
-    setPedido({ ...e, completo: e.nome, nome: e.nome.split(' ')[0] })
+    const id = onEnviar({
+      nome: e.nome.split(' ')[0],
+      completo: e.nome,
+      cpf: e.cpf,
+      fone: e.fone,
+      titulo: e.titulo,
+      detalhe: e.detalhe,
+      tema: e.tema,
+      quando: e.quando,
+      valor: 0,
+      st: 'pendente',
+    })
+    setPedido({ ...e, id, completo: e.nome, nome: e.nome.split(' ')[0] })
     setPix('aguardando')
     setCopiado(false)
     sobe()
     setTela('feito')
   }
-  function envia(pagou) {
-    onEnviar({
-      nome: pedido.nome,
-      titulo: pedido.titulo,
-      detalhe: pagou
-        ? pedido.detalhe.replace(
-            'aguardando sinal de 50%',
-            'comprovante do Pix enviado no WhatsApp · conferir',
-          )
-        : pedido.detalhe,
-      quando: pedido.quando,
-      valor: 0,
-      st: 'pendente',
-    })
-  }
   function avisouPagamento() {
     if (pix === 'enviado') return
     setPix('enviado')
-    envia(true)
+    onMudar?.(pedido.id, {
+      detalhe: pedido.detalhe.replace(
+        'aguardando sinal de 50%',
+        'comprovante do Pix enviado no WhatsApp · conferir',
+      ),
+      avisou: true,
+    })
   }
   function copiaChave() {
     navigator.clipboard?.writeText(PIX_CHAVE).catch(() => {})
     setCopiado(true)
   }
-  function painel() {
-    if (pix !== 'enviado') envia(false)
-    verPainel()
+  const painel = verPainel
+  function meusPedidos() {
+    sobe()
+    setTela('meus')
   }
 
   if (tela === 'feito') {
@@ -1936,6 +2151,14 @@ export default function Rita({ onEnviar, verPainel, cardapio }) {
                   </a>
                 </div>
               </div>
+            ) : null}
+            {pix === 'enviado' ? (
+              <>
+                <Retirada quando={pedido.quando} />
+                <button className="ri-meus-bt" onClick={meusPedidos}>
+                  <ClipboardList size={16} /> Acompanhar em Meus pedidos
+                </button>
+              </>
             ) : (
               <div className="ri-sinal">
                 <b className="ri-sinal__tit">Garanta a sua data com o sinal</b>
@@ -2006,8 +2229,22 @@ export default function Rita({ onEnviar, verPainel, cardapio }) {
         <em className="ri-aberta">
           <i /> <span>Encomendas</span> abertas
         </em>
+        <button
+          className={`ri-topo__meus ${tela === 'meus' ? 'on' : ''}`}
+          onClick={meusPedidos}
+        >
+          <ClipboardList size={15} /> <span>Meus</span> pedidos
+        </button>
         {tela === 'inicio' && <Escorre />}
       </header>
+
+      {tela === 'meus' && (
+        <MeusPedidos
+          pedidos={pedidos}
+          onVoltar={() => setTela('inicio')}
+          onEncomendar={() => encomendar()}
+        />
+      )}
 
       {tela === 'encomenda' && (
         <Encomenda

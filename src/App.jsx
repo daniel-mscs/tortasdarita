@@ -8,9 +8,18 @@ const Painel = lazy(() => import('./painel/Painel'))
 
 // Encomendas na memória do navegador (por enquanto sem banco):
 // as de exemplo + as que a pessoa fizer pelo site
+// As encomendas feitas pelo site ficam salvas no navegador, pra aparecerem
+// em "Meus pedidos" do cliente e no painel mesmo depois de recarregar
+function salvas() {
+  try {
+    return JSON.parse(localStorage.getItem('tr-pedidos')) || []
+  } catch {
+    return []
+  }
+}
 function inicial() {
   return {
-    pedidos: rita.seed.map((p, i) => ({ ...p, id: i + 1 })),
+    pedidos: [...rita.seed.map((p, i) => ({ ...p, id: i + 1 })), ...salvas()],
     novos: [],
   }
 }
@@ -38,6 +47,12 @@ export default function App() {
   const [push, setPush] = useState(null)
   // massas, recheios e tamanhos: a Rita edita no painel e o site usa na hora
   const [cardapio, setCardapio] = useState(cardapioInicial)
+  useEffect(() => {
+    localStorage.setItem(
+      'tr-pedidos',
+      JSON.stringify(estado.pedidos.filter((p) => p.cpf)),
+    )
+  }, [estado.pedidos])
 
   // Botão voltar do navegador troca entre site e painel
   useEffect(() => {
@@ -70,7 +85,9 @@ export default function App() {
         }),
       700,
     )
+    return p.id
   }
+  const mudar = (id, campos) => dispatch({ tipo: 'mudar', id, campos })
 
   function acao(p, a) {
     const campos = { st: a.para }
@@ -108,6 +125,8 @@ export default function App() {
       ) : (
         <Rita
           onEnviar={enviar}
+          onMudar={mudar}
+          pedidos={estado.pedidos}
           verPainel={() => vai(true)}
           cardapio={cardapio}
         />

@@ -2964,3 +2964,322 @@
     opacity: 0;
   }
 }
+
+/* Fatia flutuante no cantinho enquanto escolhe massa e recheio */
+.ri-flutua {
+  position: fixed;
+  z-index: 15;
+  right: 12px;
+  bottom: calc(86px + env(safe-area-inset-bottom));
+  display: grid;
+  justify-items: center;
+  gap: 0;
+  width: 112px;
+  padding: 6px 6px 7px;
+  border: 1px solid var(--ri-linha);
+  border-radius: 18px;
+  background: #fffffff2;
+  backdrop-filter: blur(6px);
+  box-shadow: 0 14px 30px -12px #3b242166;
+  animation: ri-flutua-entra 0.45s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+  transition:
+    opacity 0.25s,
+    translate 0.25s;
+}
+.ri-flutua.some {
+  opacity: 0;
+  translate: 0 20px;
+  pointer-events: none;
+}
+.ri-flutua__in {
+  display: block;
+  width: 100%;
+  animation: ri-pulinho 0.45s cubic-bezier(0.3, 1.8, 0.5, 1);
+}
+.ri-flutua .ri-montada {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.ri-flutua small {
+  margin-top: -4px;
+  font:
+    700 12px 'Playfair Display',
+    serif;
+  color: var(--ri-tx);
+}
+.ri-flutua small em {
+  color: var(--ri-rosa);
+}
+@keyframes ri-flutua-entra {
+  from {
+    opacity: 0;
+    scale: 0.6;
+    translate: 20px 20px;
+  }
+}
+@container app (min-width: 700px) {
+  .ri-flutua {
+    right: max(16px, calc(50vw - 420px));
+    width: 140px;
+  }
+}
+
+/* Botão Meus pedidos no cabeçalho */
+.ri-topo__meus {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: 8px;
+  padding: 6px 11px;
+  border: 1px solid var(--ri-linha);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ri-rosa);
+  font:
+    800 11.5px 'Manrope',
+    sans-serif;
+  white-space: nowrap;
+}
+.ri-topo__meus.on {
+  background: var(--ri-rosa);
+  color: #fff;
+}
+@container app (max-width: 400px) {
+  .ri-topo__meus span {
+    display: none;
+  }
+}
+
+/* Local de retirada */
+.ri-retirada {
+  display: grid;
+  grid-template-columns: 36px 1fr;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 12px;
+  border: 1px solid var(--ri-linha);
+  border-radius: 16px;
+  background: #fff;
+  text-align: left;
+}
+.ri-retirada__ic {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  background: #b12d6314;
+  color: var(--ri-rosa);
+}
+.ri-retirada div {
+  display: grid;
+  gap: 2px;
+}
+.ri-retirada small {
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ri-tx2);
+}
+.ri-retirada b {
+  font:
+    700 15px 'Playfair Display',
+    serif;
+}
+.ri-retirada span {
+  font-size: 12.5px;
+  color: var(--ri-tx);
+}
+.ri-retirada em {
+  font-size: 11.5px;
+  font-style: normal;
+  color: var(--ri-tx2);
+}
+.ri-retirada a {
+  justify-self: start;
+  margin-top: 4px;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--ri-rosa);
+  text-decoration: none;
+}
+.ri-meus-bt {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  margin-top: 10px;
+  padding: 11px;
+  border: 1.5px solid var(--ri-rosa);
+  border-radius: 999px;
+  background: none;
+  color: var(--ri-rosa);
+  font:
+    800 13px 'Manrope',
+    sans-serif;
+}
+
+/* Meus pedidos */
+.ri-meus .ag-corpo {
+  display: grid;
+  gap: 12px;
+}
+.ri-meus__oi {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font:
+    700 18px 'Playfair Display',
+    serif;
+}
+.ri-meus__oi small {
+  display: block;
+  font:
+    600 11px 'Manrope',
+    sans-serif;
+  color: var(--ri-tx2);
+}
+.ri-meus__oi button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 10px;
+  border: 1px solid var(--ri-linha);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ri-tx2);
+  font:
+    700 12px 'Manrope',
+    sans-serif;
+}
+.ri-meus__vazio {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 28px 16px;
+  border: 1.5px dashed var(--ri-linha);
+  border-radius: 20px;
+  color: var(--ri-tx2);
+  text-align: center;
+}
+.ri-meu {
+  display: grid;
+  gap: 8px;
+  padding: 16px;
+  border: 1px solid var(--ri-linha);
+  border-radius: 20px;
+  background: var(--ri-card, #fff);
+  box-shadow: 0 12px 28px -20px #3b242155;
+}
+.ri-meu header {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 8px;
+}
+.ri-meu header b {
+  font:
+    700 16px 'Playfair Display',
+    serif;
+}
+.ri-meu__st {
+  flex: none;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: #f3e3c2;
+  color: #7a5a1c;
+  font-size: 11px;
+  font-weight: 800;
+}
+.ri-meu--confirmado .ri-meu__st,
+.ri-meu--pronto .ri-meu__st {
+  background: #e3f3e3;
+  color: #2f7a35;
+}
+.ri-meu--atendido .ri-meu__st {
+  background: #eee;
+  color: #666;
+}
+.ri-meu--recusado .ri-meu__st {
+  background: #fbe3e3;
+  color: #a32a2a;
+}
+.ri-meu p {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--ri-tx2);
+}
+.ri-meu__tema {
+  font-family: 'Caveat', cursive;
+  font-size: 17px !important;
+  color: var(--ri-rosa) !important;
+}
+.ri-meu__linha {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.ri-meu__linha li {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  font-size: 10px;
+  color: var(--ri-tx2);
+}
+.ri-meu__linha li::before {
+  content: '';
+  position: absolute;
+  top: 6px;
+  left: -50%;
+  width: 100%;
+  height: 2px;
+  background: var(--ri-linha);
+}
+.ri-meu__linha li:first-child::before {
+  display: none;
+}
+.ri-meu__linha li.ok::before {
+  background: var(--ri-rosa);
+}
+.ri-meu__linha i {
+  position: relative;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--ri-linha);
+  border-radius: 50%;
+  background: #fff;
+}
+.ri-meu__linha li.ok i {
+  border-color: var(--ri-rosa);
+  background: var(--ri-rosa);
+}
+.ri-meu__linha li.ok span {
+  color: var(--ri-tx);
+  font-weight: 700;
+}
+.ri-meu__txt {
+  color: var(--ri-tx) !important;
+}
+.ri-meu .ri-retirada {
+  margin-top: 2px;
+}
+.ri-meu__zap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px;
+  border-radius: 999px;
+  background: #1f9d55;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 800;
+  text-decoration: none;
+}
