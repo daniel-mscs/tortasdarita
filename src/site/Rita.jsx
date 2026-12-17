@@ -4,6 +4,7 @@ import {
   CakeSlice,
   ClipboardList,
   CalendarHeart,
+  Camera,
   Check,
   ChevronLeft,
   ChevronRight,
@@ -921,6 +922,7 @@ function resumoPedido(p, abertura) {
   linhas.push(`Torta: ${p.titulo}`)
   linhas.push(`Massa e recheio: ${p.detalhe.split(' · ')[0]}`)
   if (p.tema) linhas.push(`Tema: ${p.tema}`)
+  if (p.obs) linhas.push(`Obs.: ${p.obs}`)
   linhas.push(`Retirada: ${p.quando}`)
   return `https://wa.me/${ZAP_RITA}?text=${encodeURIComponent(linhas.join('\n'))}`
 }
@@ -952,6 +954,7 @@ function Encomenda({ inicio, cardapio, onVoltar, onConfirmar }) {
     recheios: [],
     extra: false, // recheio extra além dos 2 (valor a combinar)
     tema: '',
+    obs: '', // recheio que não está na lista, tirar algo, etc.
   })
   const hoje = new Date()
   hoje.setHours(0, 0, 0, 0)
@@ -1295,6 +1298,22 @@ function Encomenda({ inicio, cardapio, onVoltar, onConfirmar }) {
             <small>Um 3º recheio, com valor a combinar com a Rita</small>
           </button>
 
+          <label className="ag-campo ri-tema ri-obs">
+            <span>
+              Observações do recheio <i>opcional</i>
+            </span>
+            <textarea
+              rows={2}
+              placeholder="Ex.: queria recheio de nozes, ou o prestígio sem coco ralado"
+              value={t.obs}
+              onChange={(e) => muda('obs', e.target.value)}
+            />
+            <small>
+              Quer um sabor que não está aqui ou tirar alguma coisa? Escreve que
+              a Rita vê se dá.
+            </small>
+          </label>
+
           <div className="ri-sua" ref={suaRef}>
             <FatiaMontada massa={t.massa} recheios={t.recheios} />
             <div>
@@ -1321,6 +1340,21 @@ function Encomenda({ inicio, cardapio, onVoltar, onConfirmar }) {
               onChange={(e) => muda('tema', e.target.value)}
             />
           </label>
+          <a
+            className="ri-ref"
+            href={`https://wa.me/${ZAP_RITA}?text=${encodeURIComponent('Oi, Rita! Estou fazendo minha encomenda pelo site e quero te mandar uma foto de referência da torta 👇')}`}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <span className="ri-ref__ic">
+              <Camera size={20} />
+            </span>
+            <span>
+              <b>Tem uma foto de referência?</b>
+              <small>Manda pra Rita no WhatsApp e depois volta aqui</small>
+            </span>
+            <MessageCircle size={18} className="ri-ref__zap" />
+          </a>
           <p className="ag-aviso">
             Sabores de exemplo. No site de verdade, entram os sabores e a tabela
             de preços da Rita.
@@ -1482,6 +1516,11 @@ function Encomenda({ inicio, cardapio, onVoltar, onConfirmar }) {
                 ))}
               </ul>
               {t.tema && <p className="ri-vitrine__tema">“{t.tema}”</p>}
+              {t.obs.trim() && (
+                <p className="ri-vitrine__obs">
+                  <b>Obs.:</b> {t.obs.trim()}
+                </p>
+              )}
               <p className="ri-vitrine__data">
                 <CalendarHeart size={16} aria-hidden="true" /> Retirada{' '}
                 <b>{quando}</b>
@@ -1560,6 +1599,7 @@ function Encomenda({ inicio, cardapio, onVoltar, onConfirmar }) {
                   titulo: `${modeloNome} · ${t.tamanho}`,
                   detalhe: `${t.massa} com ${nomesRecheio.toLowerCase()} · aguardando sinal de 50%`,
                   tema: t.tema.trim(),
+                  obs: t.obs.trim(),
                   quando,
                   // pra montar a tela de confirmação com a foto e a fatia
                   modelo: t.modelo,
@@ -1668,6 +1708,11 @@ function MeusPedidos({ pedidos, onVoltar, onEncomendar }) {
                 </header>
                 <p className="ri-meu__det">{p.detalhe.split(' · ')[0]}</p>
                 {p.tema && <p className="ri-meu__tema">“{p.tema}”</p>}
+                {p.obs && (
+                  <p>
+                    <b>Obs.:</b> {p.obs}
+                  </p>
+                )}
                 {n > 0 && (
                   <ol className="ri-meu__linha" aria-label="Andamento">
                     {['Sinal', 'Confirmada', 'Pronta', 'Retirada'].map(
@@ -2029,6 +2074,9 @@ export default function Rita({
       titulo: e.titulo,
       detalhe: e.detalhe,
       tema: e.tema,
+      obs: e.obs,
+      // o painel mostra isso em destaque no cartão da encomenda
+      ideia: [e.tema, e.obs && `Obs.: ${e.obs}`].filter(Boolean).join(' · '),
       quando: e.quando,
       valor: 0,
       st: 'pendente',
@@ -2114,6 +2162,12 @@ export default function Rita({
             <dl>
               <dt>Torta</dt>
               <dd>{pedido.titulo}</dd>
+              {pedido.obs && (
+                <>
+                  <dt>Obs.</dt>
+                  <dd>{pedido.obs}</dd>
+                </>
+              )}
               {pedido.tema && (
                 <>
                   <dt>Tema</dt>

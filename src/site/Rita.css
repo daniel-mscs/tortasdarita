@@ -3283,3 +3283,82 @@
   font-weight: 800;
   text-decoration: none;
 }
+
+/* Observações do recheio */
+.ri-obs > span {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+.ri-obs i {
+  font-style: normal;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--ri-tx2);
+}
+.ri-obs small {
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--ri-tx2);
+}
+.ri-vitrine__obs {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  color: var(--ri-tx2);
+}
+.ri-vitrine__obs b {
+  color: var(--ri-tx);
+}
+
+/* Foto de referência pelo WhatsApp */
+.ri-ref {
+  display: grid;
+  grid-template-columns: 40px 1fr auto;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+  padding: 12px;
+  border: 1.5px dashed #1f9d5566;
+  border-radius: 16px;
+  background: #1f9d550d;
+  color: var(--ri-tx);
+  text-decoration: none;
+  text-align: left;
+}
+.ri-ref__ic {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: #1f9d55;
+  color: #fff;
+}
+.ri-ref > span:nth-child(2) {
+  display: grid;
+  gap: 2px;
+}
+.ri-ref b {
+  font-size: 13.5px;
+}
+.ri-ref small {
+  font-size: 11.5px;
+  color: var(--ri-tx2);
+}
+.ri-ref__zap {
+  color: #1f9d55;
+}
+.ri-obs {
+  display: block;
+  margin-top: 12px;
+}
+.ri-obs > span {
+  justify-content: center;
+}
+.ri-obs small {
+  display: block;
+  margin-top: 6px;
+  text-transform: none;
+  letter-spacing: 0;
+}
