@@ -918,7 +918,7 @@ const ZAP_RITA = '5555991975065'
 // Chave Pix da Rita (exemplo: o celular dela)
 const PIX_CHAVE = '(55) 99626-9461'
 function resumoPedido(p, abertura) {
-  const linhas = [`Oi, Rita! Aqui é ${p.completo}. 🎂`, ...abertura, '']
+  const linhas = [`Oi, Rita! Aqui é ${p.completo}.`, ...abertura, '']
   linhas.push(`Torta: ${p.titulo}`)
   linhas.push(`Massa e recheio: ${p.detalhe.split(' · ')[0]}`)
   if (p.tema) linhas.push(`Tema: ${p.tema}`)
@@ -930,7 +930,7 @@ function resumoPedido(p, abertura) {
 const mensagemPago = (p) =>
   resumoPedido(p, [
     'Fiz minha encomenda pelo site e já paguei o sinal de 50% no Pix.',
-    'Vou mandar o comprovante aqui embaixo 👇',
+    'Vou mandar o comprovante aqui embaixo.',
   ])
 // Antes de pagar: pergunta o valor
 const mensagemValor = (p) =>
@@ -1016,7 +1016,8 @@ function Encomenda({ inicio, cardapio, onVoltar, onConfirmar }) {
     }))
   const nomesRecheio = t.recheios
     .map((r, i) => (i === LIMITE_RECHEIO ? `${r} (extra)` : r))
-    .join(' + ')
+    .join(', ')
+    .replace(/, ([^,]*)$/, ' e $1')
 
   const semSobrenome = dados.nome.trim() && !/\S+\s+\S+/.test(dados.nome.trim())
   const dadosOk =
@@ -1342,7 +1343,7 @@ function Encomenda({ inicio, cardapio, onVoltar, onConfirmar }) {
           </label>
           <a
             className="ri-ref"
-            href={`https://wa.me/${ZAP_RITA}?text=${encodeURIComponent('Oi, Rita! Estou fazendo minha encomenda pelo site e quero te mandar uma foto de referência da torta 👇')}`}
+            href={`https://wa.me/${ZAP_RITA}?text=${encodeURIComponent('Oi, Rita! Estou fazendo minha encomenda pelo site e quero te mandar uma foto de referência da torta.')}`}
             target="_blank"
             rel="noopener noreferrer"
           >
