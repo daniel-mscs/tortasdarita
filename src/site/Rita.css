@@ -2228,3 +2228,237 @@
 .ri-calda--topo i {
   display: none;
 }
+
+/* Fatia montada (massa + camadas de recheio com textura) */
+.ri-montada {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.ri-montada__prato {
+  fill: #ecdcd5;
+}
+.ri-montada__cob {
+  fill: #fffaf6;
+  stroke: #f1dcdf;
+  stroke-width: 0.8;
+}
+.ri-montada__cob--lado {
+  fill: #f3e6e2;
+}
+.ri-montada__rosa {
+  fill: var(--ri-rosa2);
+}
+.ri-montada__rosa-miolo {
+  fill: none;
+  stroke: var(--ri-rosa);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+}
+.ri-montada__perola {
+  fill: var(--ri-ouro);
+}
+.ri-camada {
+  animation: ri-camada 0.5s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+@keyframes ri-camada {
+  from {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+}
+
+/* Prévia "Sua fatia" no passo da torta */
+.ri-sua {
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  align-items: center;
+  gap: 12px;
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 20px;
+  background:
+    radial-gradient(circle at 25% 60%, #fff, transparent 60%),
+    linear-gradient(135deg, #fdeef2, #fbe7dc);
+  border: 1px solid var(--ri-linha);
+}
+.ri-sua b {
+  display: block;
+  font:
+    700 18px 'Playfair Display',
+    serif;
+}
+.ri-sua em {
+  font-style: italic;
+  color: var(--ri-rosa);
+}
+.ri-sua span {
+  font-size: 12px;
+  color: var(--ri-tx2);
+  line-height: 1.4;
+}
+
+/* Bolinha com a textura de cada recheio */
+.ri-bolinha {
+  position: absolute;
+  top: 9px;
+  right: 9px;
+  width: 26px;
+  height: 26px;
+  filter: drop-shadow(0 2px 3px #3b242133);
+  transition: transform 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.ri-recheios button {
+  padding-right: 40px;
+}
+.ri-recheios button.on .ri-bolinha {
+  transform: scale(1.35) rotate(-12deg);
+}
+
+/* Resumo com cara de vitrine */
+.ri-vitrine {
+  overflow: hidden;
+  margin-bottom: 14px;
+  border: 1px solid var(--ri-linha);
+  border-radius: 22px;
+  background: var(--ri-card);
+  box-shadow: 0 18px 40px -26px #b12d6399;
+  text-align: left;
+}
+.ri-vitrine__foto {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 3;
+  background: #fdf1ec;
+}
+.ri-vitrine__foto > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.ri-vitrine__foto > .ri-cima {
+  border: 0;
+  background: none;
+}
+.ri-vitrine__foto > .ri-cima p {
+  display: none;
+}
+.ri-vitrine__foto > .ri-montada {
+  position: absolute;
+  right: 4px;
+  bottom: 6px;
+  width: 46%;
+  filter: drop-shadow(0 10px 14px #3b242155);
+  animation: ri-chega 0.6s 0.2s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+@keyframes ri-chega {
+  from {
+    opacity: 0;
+    transform: translate(20px, 20px) rotate(8deg) scale(0.8);
+  }
+}
+.ri-vitrine__txt {
+  padding: 14px 16px 16px;
+}
+.ri-vitrine__txt small {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ri-rosa);
+}
+.ri-vitrine__txt h3 {
+  margin: 2px 0 2px;
+  font:
+    700 22px 'Playfair Display',
+    serif;
+}
+.ri-vitrine__txt > p {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--ri-tx2);
+}
+.ri-vitrine__sabores {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.ri-vitrine__sabores li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px 5px 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--sabor) 14%, #fff);
+  border: 1px solid color-mix(in srgb, var(--sabor) 35%, #fff);
+  font-size: 12px;
+  font-weight: 700;
+}
+.ri-vitrine__sabores li::before {
+  content: '';
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--sabor);
+  box-shadow: inset 0 0 0 1.5px #ffffff88;
+}
+.ri-vitrine__tema {
+  margin: 10px 0 0;
+  padding: 8px 12px;
+  border-left: 3px solid var(--ri-rosa2);
+  border-radius: 0 10px 10px 0;
+  background: #fdf1ec;
+  font:
+    600 20px/1.15 'Caveat',
+    cursive;
+  color: var(--ri-tx);
+}
+.ri-vitrine__data {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 12px 0 0;
+  padding-top: 10px;
+  border-top: 1px dashed var(--ri-linha);
+  font-size: 12.5px;
+  color: var(--ri-tx2);
+}
+.ri-vitrine__data svg {
+  color: var(--ri-rosa);
+}
+.ri-vitrine__data b {
+  color: var(--ri-tx);
+}
+@container app (min-width: 700px) {
+  .ri-sua {
+    grid-template-columns: 200px 1fr;
+    max-width: 520px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .ri-vitrine {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+  }
+  .ri-vitrine__foto {
+    aspect-ratio: auto;
+    min-height: 280px;
+  }
+  .ri-vitrine__txt {
+    align-self: center;
+    padding: 20px 22px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ri-camada,
+  .ri-vitrine__foto > .ri-montada {
+    animation: none;
+  }
+}

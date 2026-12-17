@@ -375,6 +375,237 @@ function corRecheio(n) {
   ]
   return (cores.find(([r]) => r.test(n)) || [0, '#f08db4'])[1]
 }
+// Textura de cada recheio pelo nome: pedaços de fruta, granulado, raspas
+// de coco ou só o creme liso com um rodamoinho
+function texturaRecheio(n) {
+  if (/morang|abacax|framb|cereja|uva|amora|pêssego|pessego|frut/i.test(n))
+    return 'pedacos'
+  if (/prest|coco/i.test(n)) return 'raspas'
+  if (/brigadeir|chocolat|cacau|nutel|trufa|paçoc|nozes|castanh/i.test(n))
+    return 'granulado'
+  return 'creme'
+}
+const COR_PEDACO = (n) =>
+  /abacax|pêssego|pessego/i.test(n)
+    ? '#f7d35c'
+    : /uva|amora/i.test(n)
+      ? '#5b2463'
+      : '#c8243f'
+// número "aleatório" mas sempre igual (pros pedacinhos não pularem)
+const sorte = (i) => {
+  const x = Math.sin(i * 12.9898) * 43758.5453
+  return x - Math.floor(x)
+}
+// Marcas da textura dentro de uma faixa (x0..x1, y0..y1)
+function marcas(n, x0, x1, y0, y1, semente) {
+  const tipo = texturaRecheio(n)
+  const qtd = Math.round((x1 - x0) / (tipo === 'creme' ? 60 : 9))
+  const h = y1 - y0
+  return Array.from({ length: qtd }, (_, i) => {
+    const x = x0 + ((i + sorte(semente + i)) * (x1 - x0)) / qtd
+    const y = y0 + h * (0.25 + sorte(semente + i * 7) * 0.5)
+    if (tipo === 'pedacos')
+      return (
+        <rect
+          key={i}
+          x={x - 2.6}
+          y={y - 2}
+          width="5.2"
+          height="4"
+          rx="1.6"
+          fill={COR_PEDACO(n)}
+        />
+      )
+    if (tipo === 'granulado')
+      return (
+        <rect
+          key={i}
+          x={x - 2}
+          y={y - 0.8}
+          width="4"
+          height="1.6"
+          rx="0.8"
+          fill="#2f1912"
+          transform={`rotate(${sorte(semente + i * 3) * 160 - 80} ${x} ${y})`}
+        />
+      )
+    if (tipo === 'raspas')
+      return (
+        <path
+          key={i}
+          d={`M${x - 2.5} ${y + 1}q2.5 -3 5 0`}
+          stroke="#fffaf2"
+          strokeWidth="1.3"
+          fill="none"
+          strokeLinecap="round"
+        />
+      )
+    return (
+      <path
+        key={i}
+        d={`M${x - 10} ${y}c4 -3 8 3 12 0s8 -3 10 0`}
+        stroke="#ffffff88"
+        strokeWidth="1.1"
+        fill="none"
+        strokeLinecap="round"
+      />
+    )
+  })
+}
+const COR_MASSA = {
+  branca: '#f6dfbd',
+  chocolate: '#6b3a2a',
+  mesclada: '#f6dfbd',
+  red: '#a8323e',
+  cenoura: '#e9a24a',
+}
+
+// Fatia montada com o que a pessoa escolheu: massa na cor dela e cada
+// recheio numa camada com a textura do sabor. Desenho de frente com a
+// lateral em perspectiva, cobertura e rosinha em cima.
+function FatiaMontada({ massa, recheios }) {
+  const cor = corMassa(massa || '')
+  const fundo = COR_MASSA[cor]
+  const n = recheios.length
+  // de baixo pra cima: massa, recheio, massa, recheio, ..., massa
+  const camadas = [['m']]
+  recheios.forEach((r) => camadas.push(['r', r], ['m']))
+  const pesos = camadas.map(([t]) => (t === 'm' ? 3 : 2))
+  const total = pesos.reduce((a, b) => a + b, 0)
+  const topo = 58
+  const base = 132
+  let y = base
+  const faixas = camadas.map(([t, r], i) => {
+    const h = ((base - topo) * pesos[i]) / total
+    y -= h
+    return { t, r, y0: y, y1: y + h, i }
+  })
+  const desenha = (x0, x1, lado) =>
+    faixas.map(({ t, r, y0, y1, i }) =>
+      t === 'm' ? (
+        <g key={`${lado}m${i}`}>
+          <rect
+            x={x0}
+            y={y0}
+            width={x1 - x0}
+            height={y1 - y0 + 0.4}
+            fill={fundo}
+          />
+          {cor === 'mesclada' && (
+            <path
+              d={`M${x0} ${y0 + (y1 - y0) * 0.55}c14 -6 22 6 36 0s22 -6 36 0 22 6 36 0 22 -6 36 0v${(y1 - y0) * 0.3}c-14 4 -22 -4 -36 0s-22 4 -36 0 -22 -4 -36 0 -22 4 -36 0Z`}
+              fill="#6b3a2a"
+            />
+          )}
+          {[...Array(Math.round((x1 - x0) / 7))].map((_, k) => (
+            <circle
+              key={k}
+              cx={x0 + 3 + k * 7 + sorte(i * 31 + k) * 3}
+              cy={y0 + (y1 - y0) * (0.3 + sorte(i * 17 + k) * 0.4)}
+              r="0.9"
+              fill="#00000018"
+            />
+          ))}
+        </g>
+      ) : (
+        <g key={`${lado}r${i}-${r}`} className="ri-camada">
+          <rect
+            x={x0}
+            y={y0}
+            width={x1 - x0}
+            height={y1 - y0 + 0.4}
+            fill={corRecheio(r)}
+          />
+          {marcas(r, x0, x1, y0, y1, i * 13 + (lado === 'l' ? 5 : 0))}
+        </g>
+      ),
+    )
+  const id = useId()
+  return (
+    <svg
+      className="ri-montada"
+      viewBox="0 0 200 150"
+      role="img"
+      aria-label={`Fatia de massa ${massa}${n ? ` com ${recheios.join(' e ')}` : ''}`}
+    >
+      <defs>
+        <clipPath id={`${id}l`}>
+          <path d="M150 58 L185 40 L185 116 L150 132 Z" />
+        </clipPath>
+      </defs>
+      <ellipse
+        cx="108"
+        cy="136"
+        rx="92"
+        ry="11"
+        className="ri-montada__prato"
+      />
+      {/* frente */}
+      <g>{desenha(30, 150, 'f')}</g>
+      {/* lateral em perspectiva, mais escura */}
+      <g clipPath={`url(#${id}l)`}>
+        <g transform="matrix(1 -0.514 0 1 0 77.1)">{desenha(150, 186, 'l')}</g>
+        <rect x="148" y="30" width="40" height="110" fill="#00000026" />
+      </g>
+      {/* cobertura: topo, faixa da frente com escorridos e rosinhas */}
+      <path d="M30 58 L65 40 L185 40 L150 58 Z" className="ri-montada__cob" />
+      <path
+        d="M150 58 L185 40 L185 46 L150 64 Z"
+        className="ri-montada__cob ri-montada__cob--lado"
+      />
+      <path
+        d="M30 56h120v8c-6 0-6 7-12 7s-6-7-12-7-5 10-11 10-6-10-12-10-6 6-12 6-6-6-12-6-6 8-12 8-6-8-12-8-6 5-12 5-6-5-13-5Z"
+        className="ri-montada__cob"
+      />
+      {[70, 102, 134].map((x, k) => (
+        <g key={x} transform={`translate(${x} ${46 - k * 1.5})`}>
+          <circle r="7" className="ri-montada__rosa" />
+          <path
+            d="M-3.5 0a3.5 3.5 0 1 1 3.5 3.5"
+            className="ri-montada__rosa-miolo"
+          />
+        </g>
+      ))}
+      {[48, 88, 120, 160].map((x, k) => (
+        <circle
+          key={x}
+          cx={x}
+          cy={52 - (x > 150 ? 8 : 0) + (k % 2)}
+          r="1.4"
+          className="ri-montada__perola"
+        />
+      ))}
+    </svg>
+  )
+}
+
+// Bolinha com a cor e a textura do recheio (no cartão de cada sabor)
+function SaborBolinha({ n }) {
+  const id = useId()
+  return (
+    <svg className="ri-bolinha" viewBox="0 0 40 40" aria-hidden="true">
+      <defs>
+        <clipPath id={id}>
+          <circle cx="20" cy="20" r="18" />
+        </clipPath>
+      </defs>
+      <circle cx="20" cy="20" r="18" fill={corRecheio(n)} />
+      <g clipPath={`url(#${id})`}>
+        {marcas(n, 0, 40, 4, 18, 3)}
+        {marcas(n, 0, 40, 18, 34, 9)}
+      </g>
+      <ellipse
+        cx="14"
+        cy="12"
+        rx="6"
+        ry="3.5"
+        fill="#ffffff55"
+        transform="rotate(-25 14 12)"
+      />
+    </svg>
+  )
+}
+
 // Granulado que espirra quando escolhe o recheio
 const ESTOURO = [0, 45, 90, 135, 180, 225, 270, 315]
 
@@ -856,6 +1087,7 @@ function Encomenda({ inicio, cardapio, onVoltar, onConfirmar }) {
                       </span>
                     )}
                   </span>
+                  <SaborBolinha n={r.n} />
                   <b>{r.n}</b>
                   {r.d && <small>{r.d}</small>}
                 </button>
@@ -871,6 +1103,23 @@ function Encomenda({ inicio, cardapio, onVoltar, onConfirmar }) {
             <b>Quero um recheio extra</b>
             <small>Um 3º recheio, com valor a combinar com a Rita</small>
           </button>
+
+          <div className="ri-sua">
+            <FatiaMontada massa={t.massa} recheios={t.recheios} />
+            <div>
+              <b>
+                Sua <em className="ag-pulsa">fatia</em>
+              </b>
+              <span>
+                {t.recheios.length
+                  ? `Massa ${t.massa.toLowerCase()} com ${t.recheios
+                      .map((r) => r.toLowerCase())
+                      .join(', ')
+                      .replace(/, ([^,]*)$/, ' e $1')}`
+                  : 'Escolha os recheios e veja a fatia se montando'}
+              </span>
+            </div>
+          </div>
 
           <label className="ag-campo ri-tema">
             Tema, cores ou frase no topo
@@ -1015,25 +1264,45 @@ function Encomenda({ inicio, cardapio, onVoltar, onConfirmar }) {
       {passo === 4 && (
         <div className="ag-corpo">
           <p className="ag-rot">4. Confira a sua encomenda</p>
+          <div className="ri-vitrine">
+            <div className="ri-vitrine__foto">
+              {TORTAS.some((x) => x[0] === t.modelo) ? (
+                <img src={FOTO(t.modelo)} alt={modeloNome} />
+              ) : (
+                <TortaDeCima
+                  formato={t.formato}
+                  tam={tamanhos.find((x) => x.n === t.tamanho)}
+                />
+              )}
+              <FatiaMontada massa={t.massa} recheios={t.recheios} />
+            </div>
+            <div className="ri-vitrine__txt">
+              <small>Sua torta</small>
+              <h3>{modeloNome}</h3>
+              <p>
+                {t.formato} · {t.tamanho}
+                {tamanhos.find((x) => x.n === t.tamanho) &&
+                  ` · até ${tamanhos.find((x) => x.n === t.tamanho).f} fatias`}
+              </p>
+              <ul className="ri-vitrine__sabores">
+                <li style={{ '--sabor': COR_MASSA[corMassa(t.massa)] }}>
+                  Massa {t.massa.toLowerCase()}
+                </li>
+                {t.recheios.map((r, i) => (
+                  <li key={r} style={{ '--sabor': corRecheio(r) }}>
+                    {r}
+                    {i === LIMITE_RECHEIO ? ' (extra)' : ''}
+                  </li>
+                ))}
+              </ul>
+              {t.tema && <p className="ri-vitrine__tema">“{t.tema}”</p>}
+              <p className="ri-vitrine__data">
+                <CalendarHeart size={16} aria-hidden="true" /> Retirada{' '}
+                <b>{quando}</b>
+              </p>
+            </div>
+          </div>
           <dl className="ag-resumo">
-            <dt>Torta</dt>
-            <dd>{modeloNome}</dd>
-            <dt>Formato</dt>
-            <dd>
-              {t.formato} · {t.tamanho}
-            </dd>
-            <dt>Massa</dt>
-            <dd>{t.massa}</dd>
-            <dt>Recheio</dt>
-            <dd>{nomesRecheio}</dd>
-            {t.tema && (
-              <>
-                <dt>Tema</dt>
-                <dd>{t.tema}</dd>
-              </>
-            )}
-            <dt>Retirada</dt>
-            <dd>{quando}</dd>
             <dt>Cliente</dt>
             <dd>{dados.nome}</dd>
             <dt>CPF</dt>
