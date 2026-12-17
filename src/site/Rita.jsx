@@ -1383,21 +1383,6 @@ function Encomenda({ inicio, cardapio, onVoltar, onConfirmar }) {
               onChange={(e) => muda('tema', e.target.value)}
             />
           </label>
-          <a
-            className="ri-ref"
-            href={`https://api.whatsapp.com/send?phone=${ZAP_RITA}&text=${encodeURIComponent('Oi, Rita! Estou fazendo minha encomenda pelo site e quero te mandar uma foto de referência da torta 👇')}`}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <span className="ri-ref__ic">
-              <Camera size={20} />
-            </span>
-            <span>
-              <b>Tem uma foto de referência?</b>
-              <small>Manda pra Rita no WhatsApp e depois volta aqui</small>
-            </span>
-            <MessageCircle size={18} className="ri-ref__zap" />
-          </a>
           <p className="ag-aviso">
             Sabores de exemplo. No site de verdade, entram os sabores e a tabela
             de preços da Rita.
@@ -2239,6 +2224,21 @@ export default function Rita({
             ) : null}
             {pix === 'enviado' ? (
               <>
+                <a
+                  className="ri-ref"
+                  href={`https://api.whatsapp.com/send?phone=${ZAP_RITA}&text=${encodeURIComponent(`Oi, Rita! Aqui é ${pedido.completo}. Segue a foto de referência da minha torta (${pedido.titulo}) 👇`)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <span className="ri-ref__ic">
+                    <Camera size={20} />
+                  </span>
+                  <span>
+                    <b>Tem uma foto de referência?</b>
+                    <small>Manda pra Rita no WhatsApp, na mesma conversa</small>
+                  </span>
+                  <MessageCircle size={18} className="ri-ref__zap" />
+                </a>
                 <Retirada quando={pedido.quando} />
                 <button className="ri-meus-bt" onClick={meusPedidos}>
                   <ClipboardList size={16} /> Acompanhar em Meus pedidos
