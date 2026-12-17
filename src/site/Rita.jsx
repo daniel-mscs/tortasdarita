@@ -606,6 +606,26 @@ function SaborBolinha({ n }) {
   )
 }
 
+// Fotos dos recheios feitas no Flow. Recheio novo criado no painel fica
+// sem foto e mostra a bolinha com a cor do sabor.
+const FOTOS_RECHEIO = [
+  'abacaxi-com-coco',
+  'doce-de-leite',
+  'prestigio',
+  'brigadeiro',
+  'morango',
+  'ninho',
+]
+const fotoRecheio = (n) => {
+  const slug = n
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim()
+    .replace(/\s+/g, '-')
+  return FOTOS_RECHEIO.includes(slug) ? `/fotos/recheio-${slug}.webp` : null
+}
+
 // Chuva de confete (granulado colorido) na tela de confirmação
 const CONFETE = Array.from({ length: 34 }, (_, i) => ({
   x: sorte(i * 3 + 1) * 100,
@@ -614,9 +634,52 @@ const CONFETE = Array.from({ length: 34 }, (_, i) => ({
   r: sorte(i * 11 + 4) * 360,
   c: ['#b12d63', '#f08db4', '#c79b4a', '#6b3a2a', '#fff4ea', '#e2558f'][i % 6],
 }))
+// Língua de sogra que sai do canto, apita duas vezes e enrola de volta
+function LinguaDeSogra({ lado }) {
+  return (
+    <svg className={`ri-sogra ri-sogra--${lado}`} viewBox="0 0 220 60">
+      {/* bocal */}
+      <rect
+        x="0"
+        y="22"
+        width="26"
+        height="16"
+        rx="4"
+        className="ri-sogra__bocal"
+      />
+      <rect
+        x="22"
+        y="19"
+        width="8"
+        height="22"
+        rx="3"
+        className="ri-sogra__anel"
+      />
+      {/* papel esticando (listras por cima) */}
+      <path
+        d="M30 30 C70 22 110 38 150 28 S196 30 206 30"
+        pathLength="1"
+        className="ri-sogra__papel"
+      />
+      <path
+        d="M30 30 C70 22 110 38 150 28 S196 30 206 30"
+        pathLength="1"
+        className="ri-sogra__listra"
+      />
+      {/* pena na ponta */}
+      <g className="ri-sogra__pena">
+        <path d="M206 30 q10 -10 14 -4 q-6 2 -14 4Z" />
+        <path d="M206 30 q10 10 14 4 q-6 -2 -14 -4Z" />
+      </g>
+    </svg>
+  )
+}
+
 function Confete() {
   return (
     <div className="ri-confete" aria-hidden="true">
+      <LinguaDeSogra lado="esq" />
+      <LinguaDeSogra lado="dir" />
       {CONFETE.map((p, i) => (
         <i
           key={i}
@@ -1090,10 +1153,11 @@ function Encomenda({ inicio, cardapio, onVoltar, onConfirmar }) {
           <div className="ri-recheios">
             {RECHEIOS.map((r) => {
               const on = t.recheios.includes(r.n)
+              const foto = fotoRecheio(r.n)
               return (
                 <button
                   key={r.n}
-                  className={on ? 'on' : ''}
+                  className={`${on ? 'on' : ''} ${foto ? 'com-foto' : ''}`}
                   aria-pressed={on}
                   onClick={() => recheio(r.n)}
                   style={{ '--sabor': corRecheio(r.n) }}
@@ -1114,7 +1178,13 @@ function Encomenda({ inicio, cardapio, onVoltar, onConfirmar }) {
                       </span>
                     )}
                   </span>
-                  <SaborBolinha n={r.n} />
+                  {foto ? (
+                    <span className="ri-recheios__foto">
+                      <img src={foto} alt="" loading="lazy" />
+                    </span>
+                  ) : (
+                    <SaborBolinha n={r.n} />
+                  )}
                   <b>{r.n}</b>
                   {r.d && <small>{r.d}</small>}
                 </button>

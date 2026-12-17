@@ -2637,3 +2637,158 @@
     animation: none;
   }
 }
+
+/* Recheio com foto: a fatia aparece no topo do cartão */
+.ri-recheios button.com-foto {
+  padding: 0 10px 12px;
+}
+.ri-recheios__foto {
+  position: relative;
+  z-index: -1;
+  display: block;
+  margin: 0 -10px 8px;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+}
+.ri-recheios__foto img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 62%;
+  scale: 1.35;
+  transition: scale 0.6s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+.ri-recheios button.com-foto:hover .ri-recheios__foto img,
+.ri-recheios button.com-foto.on .ri-recheios__foto img {
+  scale: 1.6;
+}
+.ri-recheios__foto::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 55%, #0000002a);
+}
+.ri-recheios button.com-foto .ri-recheios__ok {
+  z-index: 1;
+  top: 8px;
+  left: 8px;
+  width: 22px;
+  height: 22px;
+  border: 2px solid #fff;
+  background: #ffffff66;
+  box-shadow: 0 2px 6px #0004;
+}
+.ri-recheios button.com-foto.on .ri-recheios__ok {
+  border-color: #fff;
+  background: var(--ri-rosa);
+}
+@media (prefers-reduced-motion: reduce) {
+  .ri-recheios__foto img {
+    transition: none;
+  }
+}
+
+/* Língua de sogra saindo dos cantos */
+.ri-sogra {
+  position: absolute;
+  bottom: 8%;
+  width: min(62vw, 280px);
+  overflow: visible;
+}
+.ri-sogra--esq {
+  left: -6px;
+  rotate: -28deg;
+  transform-origin: 0 50%;
+}
+.ri-sogra--dir {
+  right: -6px;
+  scale: -1 1;
+  rotate: 28deg;
+  transform-origin: 100% 50%;
+  top: 30%;
+  bottom: auto;
+}
+.ri-sogra__bocal {
+  fill: #fff4ea;
+  stroke: #c79b4a;
+  stroke-width: 2;
+}
+.ri-sogra__anel {
+  fill: #c79b4a;
+}
+.ri-sogra__papel,
+.ri-sogra__listra {
+  fill: none;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: ri-sopra 1.3s 0.3s ease-in-out 2 both;
+}
+.ri-sogra__papel {
+  stroke: #b12d63;
+  stroke-width: 16;
+}
+.ri-sogra__listra {
+  stroke: #f08db4;
+  stroke-width: 5;
+}
+.ri-sogra--dir .ri-sogra__papel {
+  stroke: #c79b4a;
+}
+.ri-sogra--dir .ri-sogra__listra {
+  stroke: #fff4ea;
+}
+.ri-sogra--dir .ri-sogra__papel,
+.ri-sogra--dir .ri-sogra__listra,
+.ri-sogra--dir .ri-sogra__pena {
+  animation-delay: 0.7s;
+}
+.ri-sogra__pena {
+  fill: #f08db4;
+  opacity: 0;
+  animation: ri-sopra-pena 1.3s 0.3s ease-in-out 2 both;
+}
+/* o bocal entra e sai junto */
+.ri-sogra {
+  animation: ri-sogra-entra 3.4s ease-in-out both;
+}
+.ri-sogra--dir {
+  animation-delay: 0.4s;
+}
+@keyframes ri-sopra {
+  0%,
+  100% {
+    stroke-dashoffset: 1;
+  }
+  45%,
+  60% {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes ri-sopra-pena {
+  0%,
+  35%,
+  70%,
+  100% {
+    opacity: 0;
+  }
+  45%,
+  60% {
+    opacity: 1;
+  }
+}
+@keyframes ri-sogra-entra {
+  0% {
+    translate: -40px 0;
+    opacity: 0;
+  }
+  8%,
+  88% {
+    translate: 0 0;
+    opacity: 1;
+  }
+  100% {
+    translate: -40px 0;
+    opacity: 0;
+  }
+}
