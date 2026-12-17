@@ -606,6 +606,33 @@ function SaborBolinha({ n }) {
   )
 }
 
+// Chuva de confete (granulado colorido) na tela de confirmação
+const CONFETE = Array.from({ length: 34 }, (_, i) => ({
+  x: sorte(i * 3 + 1) * 100,
+  d: sorte(i * 5 + 2) * 0.9,
+  t: 1.8 + sorte(i * 7 + 3) * 1.6,
+  r: sorte(i * 11 + 4) * 360,
+  c: ['#b12d63', '#f08db4', '#c79b4a', '#6b3a2a', '#fff4ea', '#e2558f'][i % 6],
+}))
+function Confete() {
+  return (
+    <div className="ri-confete" aria-hidden="true">
+      {CONFETE.map((p, i) => (
+        <i
+          key={i}
+          style={{
+            left: `${p.x}%`,
+            background: p.c,
+            animationDelay: `${p.d}s`,
+            animationDuration: `${p.t}s`,
+            '--giro': `${p.r}deg`,
+          }}
+        />
+      ))}
+    </div>
+  )
+}
+
 // Granulado que espirra quando escolhe o recheio
 const ESTOURO = [0, 45, 90, 135, 180, 225, 270, 315]
 
@@ -1348,6 +1375,13 @@ function Encomenda({ inicio, cardapio, onVoltar, onConfirmar }) {
                   detalhe: `${t.massa} com ${nomesRecheio.toLowerCase()} · aguardando sinal de 50%`,
                   tema: t.tema.trim(),
                   quando,
+                  // pra montar a tela de confirmação com a foto e a fatia
+                  modelo: t.modelo,
+                  formato: t.formato,
+                  tamanho: t.tamanho,
+                  fatias: tamanhos.find((x) => x.n === t.tamanho)?.f,
+                  massa: t.massa,
+                  recheios: t.recheios,
                 })
               }
             >
@@ -1703,91 +1737,139 @@ export default function Rita({ onEnviar, verPainel, cardapio }) {
 
   if (tela === 'feito') {
     return (
-      <div className="ri ri--centro">
+      <div className="ri ri--centro ri-feito">
+        {/* chuva de confete ao chegar e de novo quando o Pix cai */}
+        <Confete key={pix === 'pago' ? 'pago' : 'feito'} />
+        <Marca />
         <div className="ri-ticket">
-          <Marca />
-          <small>
-            {pix === 'pago' ? 'ENCOMENDA CONFIRMADA' : 'ENCOMENDA ANOTADA'}
-          </small>
-          <h3>
-            <em className="ag-pulsa">Obrigada</em>, {pedido.nome}!
-          </h3>
-          <dl>
-            <dt>Torta</dt>
-            <dd>{pedido.titulo}</dd>
-            <dt>Retirada</dt>
-            <dd>{pedido.quando}</dd>
-            <dt>Nome</dt>
-            <dd>{pedido.completo}</dd>
-          </dl>
-          {pix === 'pago' ? (
-            <div className="ri-pix ri-pix--ok" role="status">
-              <span className="ri-ok">
-                <Check size={30} strokeWidth={3} />
-              </span>
-              <div>
-                <b>
-                  Sinal recebido! <em className="ri-cor">Data garantida.</em>
-                </b>
-                <span>
-                  O Pix caiu e a sua encomenda já entrou confirmada na agenda da
-                  Rita.
-                </span>
-              </div>
-            </div>
-          ) : null}
-          {pix === 'pago' ? (
-            <div className="ri-avisar">
-              <b>Agora, mande um oi pra Rita</b>
-              <span>
-                A mensagem já vai pronta com o resumo da sua torta. É por lá que
-                vocês combinam os detalhes.
-              </span>
-              <a
-                className="ri-zap ri-pulsa-zap"
-                href={mensagemPago(pedido)}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <MessageCircle size={18} /> Enviar mensagem pra Rita
-              </a>
-            </div>
-          ) : (
-            <div className="ri-pix">
-              <QrCode
-                size={54}
-                strokeWidth={1.2}
-                aria-hidden="true"
-                className={pix === 'conferindo' ? 'ri-gira' : ''}
+          <div className="ri-ticket__topo">
+            {TORTAS.some((x) => x[0] === pedido.modelo) ? (
+              <img src={FOTO(pedido.modelo)} alt="" />
+            ) : (
+              <TortaDeCima
+                formato={pedido.formato}
+                tam={{ n: pedido.tamanho, f: pedido.fatias }}
               />
-              <div>
-                <b>Sinal de 50% no Pix</b>
-                <span>
-                  {pix === 'conferindo'
-                    ? 'Conferindo o pagamento com o banco…'
-                    : 'Pague e a confirmação chega sozinha, sem mandar comprovante.'}
+            )}
+            <FatiaMontada massa={pedido.massa} recheios={pedido.recheios} />
+            <span className={`ri-ticket__selo ${pix === 'pago' ? 'ok' : ''}`}>
+              {pix === 'pago' ? (
+                <>
+                  <Check size={13} strokeWidth={3} /> Confirmada
+                </>
+              ) : (
+                'Anotada'
+              )}
+            </span>
+          </div>
+          <div className="ri-ticket__corpo">
+            <small>
+              {pix === 'pago' ? 'ENCOMENDA CONFIRMADA' : 'ENCOMENDA ANOTADA'}
+            </small>
+            <h3>
+              <em className="ag-pulsa">Obrigada</em>, {pedido.nome}!
+            </h3>
+            <p className="ri-ticket__sub">
+              {pix === 'pago'
+                ? 'A sua torta já está na agenda da Rita. Agora é só esperar o dia!'
+                : 'A Rita já recebeu o seu pedido. Falta só o sinal pra garantir a data.'}
+            </p>
+            <ul className="ri-vitrine__sabores">
+              <li style={{ '--sabor': COR_MASSA[corMassa(pedido.massa)] }}>
+                Massa {pedido.massa.toLowerCase()}
+              </li>
+              {pedido.recheios.map((r) => (
+                <li key={r} style={{ '--sabor': corRecheio(r) }}>
+                  {r}
+                </li>
+              ))}
+            </ul>
+            <dl>
+              <dt>Torta</dt>
+              <dd>{pedido.titulo}</dd>
+              {pedido.tema && (
+                <>
+                  <dt>Tema</dt>
+                  <dd>{pedido.tema}</dd>
+                </>
+              )}
+              <dt>Retirada</dt>
+              <dd>{pedido.quando}</dd>
+              <dt>Nome</dt>
+              <dd>{pedido.completo}</dd>
+            </dl>
+          </div>
+          <div className="ri-ticket__corte" aria-hidden="true" />
+          <div className="ri-ticket__corpo ri-ticket__corpo--pix">
+            {pix === 'pago' ? (
+              <div className="ri-pix ri-pix--ok" role="status">
+                <span className="ri-ok">
+                  <Check size={30} strokeWidth={3} />
                 </span>
-                <div className="ri-pix__bts">
-                  <button onClick={() => setCopiado(true)}>
-                    <Copy size={13} />{' '}
-                    {copiado ? 'Código copiado' : 'Copiar código Pix'}
-                  </button>
-                  <button
-                    className="ri-pix__sim"
-                    disabled={pix === 'conferindo'}
-                    onClick={pagar}
-                  >
-                    Simular pagamento
-                  </button>
+                <div>
+                  <b>
+                    Sinal recebido! <em className="ri-cor">Data garantida.</em>
+                  </b>
+                  <span>
+                    O Pix caiu e a sua encomenda já entrou confirmada na agenda
+                    da Rita.
+                  </span>
                 </div>
               </div>
-            </div>
-          )}
-          <p>
-            No site de verdade, o código Pix é gerado com o valor do sinal e cai
-            na conta da Rita. O banco avisa o site na hora e a encomenda se
-            confirma sozinha.
-          </p>
+            ) : null}
+            {pix === 'pago' ? (
+              <div className="ri-avisar">
+                <b>Agora, mande um oi pra Rita</b>
+                <span>
+                  A mensagem já vai pronta com o resumo da sua torta. É por lá
+                  que vocês combinam os detalhes.
+                </span>
+                <a
+                  className="ri-zap ri-pulsa-zap"
+                  href={mensagemPago(pedido)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <MessageCircle size={18} /> Enviar mensagem pra Rita
+                </a>
+              </div>
+            ) : (
+              <div className="ri-pix">
+                <QrCode
+                  size={54}
+                  strokeWidth={1.2}
+                  aria-hidden="true"
+                  className={pix === 'conferindo' ? 'ri-gira' : ''}
+                />
+                <div>
+                  <b>Sinal de 50% no Pix</b>
+                  <span>
+                    {pix === 'conferindo'
+                      ? 'Conferindo o pagamento com o banco…'
+                      : 'Pague e a confirmação chega sozinha, sem mandar comprovante.'}
+                  </span>
+                  <div className="ri-pix__bts">
+                    <button onClick={() => setCopiado(true)}>
+                      <Copy size={13} />{' '}
+                      {copiado ? 'Código copiado' : 'Copiar código Pix'}
+                    </button>
+                    <button
+                      className="ri-pix__sim"
+                      disabled={pix === 'conferindo'}
+                      onClick={pagar}
+                    >
+                      Simular pagamento
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+            <p>
+              No site de verdade, o código Pix é gerado com o valor do sinal e
+              cai na conta da Rita. O banco avisa o site na hora e a encomenda
+              se confirma sozinha.
+            </p>
+          </div>
         </div>
         <button className="demo-chama" onClick={painel}>
           Ver como a Rita recebe →

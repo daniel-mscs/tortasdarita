@@ -2462,3 +2462,178 @@
     animation: none;
   }
 }
+
+/* Tela de confirmação: ticket com foto, fatia, picote e confete */
+.ri-feito {
+  position: relative;
+  gap: 14px;
+}
+.ri-feito > .ri-marca {
+  justify-content: center;
+}
+.ri-ticket {
+  position: relative;
+  overflow: hidden;
+  padding: 0;
+  border-radius: 26px;
+}
+.ri-ticket__topo {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 10;
+  background:
+    radial-gradient(circle at 50% 45%, #fff, transparent 70%), #fdf1ec;
+}
+.ri-ticket__topo > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.ri-ticket__topo::after {
+  content: '';
+  position: absolute;
+  inset: 55% 0 0;
+  background: linear-gradient(transparent, #0000002e);
+  pointer-events: none;
+}
+.ri-ticket__topo > .ri-cima {
+  border: 0;
+  background: none;
+  padding: 6px;
+}
+.ri-ticket__topo > .ri-cima svg {
+  width: min(70%, 230px);
+}
+.ri-ticket__topo > .ri-cima p {
+  display: none;
+}
+.ri-ticket__topo > .ri-montada {
+  position: absolute;
+  z-index: 1;
+  right: 6px;
+  bottom: 4px;
+  width: 44%;
+  filter: drop-shadow(0 10px 14px #3b242166);
+  animation: ri-chega 0.7s 0.35s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+.ri-ticket__selo {
+  position: absolute;
+  z-index: 1;
+  top: 12px;
+  left: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  background: #fffffff0;
+  color: var(--ri-rosa);
+  font-size: 11px;
+  font-weight: 800;
+  box-shadow: 0 6px 14px -6px #0005;
+}
+.ri-ticket__selo.ok {
+  background: #2f8f3e;
+  color: #fff;
+  animation: ri-pulinho 0.5s cubic-bezier(0.3, 1.8, 0.5, 1);
+}
+.ri-ticket__corpo {
+  padding: 16px 18px 6px;
+}
+.ri-ticket__corpo > small {
+  margin-top: 0;
+}
+.ri-ticket__corpo > small {
+  display: block;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  color: #3f7a2a;
+}
+.ri-ticket__sub {
+  margin: -4px 0 10px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--ri-tx2);
+}
+.ri-ticket .ri-vitrine__sabores {
+  justify-content: center;
+  margin: 0 0 12px;
+}
+.ri-ticket__corpo dl {
+  margin-bottom: 4px;
+  border-bottom: 0;
+}
+.ri-ticket__corpo--pix {
+  padding: 8px 18px 18px;
+}
+.ri-ticket__corpo--pix > p {
+  margin: 12px 0 0;
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--ri-tx2);
+}
+/* picote de ticket entre o pedido e o pagamento */
+.ri-ticket__corte {
+  position: relative;
+  height: 22px;
+  margin: 0 -1px;
+  background:
+    radial-gradient(circle at 0 50%, var(--ri-bg) 10px, transparent 11px),
+    radial-gradient(circle at 100% 50%, var(--ri-bg) 10px, transparent 11px);
+}
+.ri-ticket__corte::after {
+  content: '';
+  position: absolute;
+  left: 18px;
+  right: 18px;
+  top: 50%;
+  border-top: 2px dashed var(--ri-linha);
+}
+/* confete caindo */
+.ri-confete {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  overflow: hidden;
+  pointer-events: none;
+}
+.ri-confete i {
+  position: absolute;
+  top: -20px;
+  width: 6px;
+  height: 12px;
+  border-radius: 3px;
+  opacity: 0;
+  animation: ri-confete 2.4s cubic-bezier(0.3, 0.4, 0.6, 1) forwards;
+}
+@keyframes ri-confete {
+  0% {
+    opacity: 1;
+    transform: translateY(0) rotate(var(--giro));
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(105vh) rotate(calc(var(--giro) + 540deg));
+  }
+}
+@container app (min-width: 700px) {
+  .ri-ticket__topo {
+    aspect-ratio: 16 / 9;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ri-confete {
+    display: none;
+  }
+  .ri-ticket__topo > .ri-montada,
+  .ri-ticket__selo.ok {
+    animation: none;
+  }
+}
