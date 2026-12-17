@@ -633,9 +633,23 @@ const CONFETE = Array.from({ length: 34 }, (_, i) => ({
   r: sorte(i * 11 + 4) * 360,
   c: ['#b12d63', '#f08db4', '#c79b4a', '#6b3a2a', '#fff4ea', '#e2558f'][i % 6],
 }))
+// Língua de sogra (foto do Flow recortada): o tubo vai aparecendo a
+// partir do bocal e a ponta enrolada com a pena anda junto, como se
+// alguém soprasse. Sopra duas vezes e volta pro canto.
+function LinguaDeSogra({ lado }) {
+  return (
+    <div className={`ri-sogra ri-sogra--${lado}`}>
+      <img className="ri-sogra__corpo" src="/fotos/sogra-corpo.webp" alt="" />
+      <img className="ri-sogra__ponta" src="/fotos/sogra-ponta.webp" alt="" />
+    </div>
+  )
+}
+
 function Confete() {
   return (
     <div className="ri-confete" aria-hidden="true">
+      <LinguaDeSogra lado="esq" />
+      <LinguaDeSogra lado="dir" />
       {CONFETE.map((p, i) => (
         <i
           key={i}

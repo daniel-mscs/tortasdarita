@@ -2882,3 +2882,85 @@
   white-space: nowrap;
   padding: 13px 18px;
 }
+
+/* Língua de sogra saindo dos cantos */
+.ri-sogra {
+  position: absolute;
+  width: min(78vw, 360px);
+  aspect-ratio: 1775 / 295;
+  animation: ri-sogra-entra 3.6s ease-in-out both;
+}
+.ri-sogra--esq {
+  left: -14px;
+  bottom: 14%;
+  rotate: -24deg;
+  transform-origin: 0 50%;
+}
+.ri-sogra--dir {
+  right: -14px;
+  top: 26%;
+  scale: -1 1;
+  rotate: 22deg;
+  transform-origin: 50% 50%;
+  animation-delay: 0.5s;
+  --sai: 60px;
+}
+.ri-sogra img {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  filter: drop-shadow(0 6px 8px #3b242140);
+}
+.ri-sogra__corpo {
+  left: 0;
+  width: 87.9%;
+  animation: ri-sogra-tubo 1.3s 0.35s ease-in-out 2 both;
+}
+.ri-sogra__ponta {
+  left: 86.76%;
+  width: 13.24%;
+  animation: ri-sogra-ponta 1.3s 0.35s ease-in-out 2 both;
+}
+.ri-sogra--dir img {
+  animation-delay: 0.85s;
+}
+@keyframes ri-sogra-tubo {
+  0%,
+  100% {
+    clip-path: inset(0 76.3% 0 0);
+  }
+  45%,
+  62% {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes ri-sogra-ponta {
+  0%,
+  100% {
+    transform: translateX(-506%) rotate(-8deg);
+  }
+  45% {
+    transform: translateX(0) rotate(6deg);
+  }
+  53% {
+    transform: translateX(0) rotate(-4deg);
+  }
+  62% {
+    transform: translateX(0) rotate(3deg);
+  }
+}
+@keyframes ri-sogra-entra {
+  0% {
+    translate: var(--sai, -60px) 0;
+    opacity: 0;
+  }
+  9%,
+  86% {
+    translate: 0 0;
+    opacity: 1;
+  }
+  100% {
+    translate: var(--sai, -60px) 0;
+    opacity: 0;
+  }
+}
