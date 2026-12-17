@@ -21,6 +21,7 @@ import {
   Sparkles,
   UserCheck,
   UserPlus,
+  Truck,
   Wallet,
 } from 'lucide-react'
 import { useEffect, useId, useRef, useState } from 'react'
@@ -828,7 +829,22 @@ const RETIRADA = {
 }
 const mapaRetirada = () =>
   `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(RETIRADA.endereco)}`
-function Retirada({ quando }) {
+function Retirada({ quando, entrega }) {
+  if (entrega)
+    return (
+      <div className="ri-retirada">
+        <span className="ri-retirada__ic">
+          <Truck size={18} />
+        </span>
+        <div>
+          <small>Entrega a combinar</small>
+          <b>Vai até você</b>
+          <span>{entrega}</span>
+          {quando && <span>{quando}</span>}
+          <em>A Rita combina o valor e o horário da entrega pelo WhatsApp.</em>
+        </div>
+      </div>
+    )
   return (
     <div className="ri-retirada">
       <span className="ri-retirada__ic">
@@ -937,8 +953,13 @@ function resumoPedido(p, abertura) {
   if (p.tema) linhas.push(`🎨 Tema: ${p.tema}`)
   if (p.obs) linhas.push(`📝 Obs.: ${p.obs}`)
   linhas.push('')
-  linhas.push(`📅 Retirada: ${p.quando}`)
-  linhas.push(`📍 Local: ${RETIRADA.local} · ${RETIRADA.endereco}`)
+  if (p.entrega) {
+    linhas.push(`🚗 Entrega: ${p.quando} (valor a combinar)`)
+    linhas.push(`📍 Endereço: ${p.entrega}`)
+  } else {
+    linhas.push(`📅 Retirada: ${p.quando}`)
+    linhas.push(`📍 Local: ${RETIRADA.local} · ${RETIRADA.endereco}`)
+  }
   return `https://api.whatsapp.com/send?phone=${ZAP_RITA}&text=${encodeURIComponent(linhas.join('\n'))}`
 }
 // Depois de pagar: manda o pedido e avisa que o comprovante vai em seguida
@@ -1009,6 +1030,10 @@ function Encomenda({ inicio, cardapio, onVoltar, onConfirmar }) {
   )
   const [dia, setDia] = useState(null)
   const [periodo, setPeriodo] = useState(null)
+  // retirar com a Rita ou entrega (valor a combinar)
+  const [receber, setReceber] = useState('retirar')
+  const [endEntrega, setEndEntrega] = useState('')
+  const entrega = receber === 'entrega' ? endEntrega.trim() : ''
   const [dados, setDados] = useState({ nome: '', cpf: '', fone: '' })
   const [salvar, setSalvar] = useState(true)
   const [aceite, setAceite] = useState(false)
@@ -1083,7 +1108,7 @@ function Encomenda({ inicio, cardapio, onVoltar, onConfirmar }) {
   const pode = [
     true,
     t.modelo && t.tamanho && t.recheios.length,
-    dia && periodo,
+    dia && periodo && (receber === 'retirar' || endEntrega.trim().length > 5),
     dadosOk,
     aceite,
   ][passo]
@@ -1451,7 +1476,47 @@ function Encomenda({ inicio, cardapio, onVoltar, onConfirmar }) {
             <i /> agenda cheia · encomendas com {ANTECEDENCIA} dias de
             antecedência
           </p>
-          <p className="ag-rot">Retirada</p>
+          <p className="ag-rot">Como você quer receber?</p>
+          <div className="ri-receber">
+            <button
+              className={receber === 'retirar' ? 'on' : ''}
+              aria-pressed={receber === 'retirar'}
+              onClick={() => setReceber('retirar')}
+            >
+              <MapPin size={22} strokeWidth={1.8} />
+              <b>Retiro com a Rita</b>
+              <small>{RETIRADA.local}</small>
+            </button>
+            <button
+              className={receber === 'entrega' ? 'on' : ''}
+              aria-pressed={receber === 'entrega'}
+              onClick={() => setReceber('entrega')}
+            >
+              <Truck size={22} strokeWidth={1.8} />
+              <b>Entrega</b>
+              <small>Valor a combinar</small>
+            </button>
+          </div>
+          {receber === 'entrega' && (
+            <label className="ag-campo ri-tema ri-obs">
+              <span>Endereço da entrega</span>
+              <textarea
+                rows={2}
+                placeholder="Rua, número e bairro"
+                value={endEntrega}
+                onChange={(e) => setEndEntrega(e.target.value)}
+              />
+              <small>
+                A Rita confirma se entrega no seu bairro e combina o valor pelo
+                WhatsApp.
+              </small>
+            </label>
+          )}
+          <p className="ag-rot">
+            {receber === 'entrega'
+              ? 'Horário da entrega'
+              : 'Horário da retirada'}
+          </p>
           <div className="ri-tam ri-tam--2">
             {[
               ['Manhã', '9h às 12h'],
@@ -1467,9 +1532,6 @@ function Encomenda({ inicio, cardapio, onVoltar, onConfirmar }) {
               </button>
             ))}
           </div>
-          <p className="ag-aviso">
-            Precisa de entrega? Escreva no tema e a Rita combina com você.
-          </p>
         </div>
       )}
 
@@ -1540,9 +1602,14 @@ function Encomenda({ inicio, cardapio, onVoltar, onConfirmar }) {
                 </p>
               )}
               <p className="ri-vitrine__data">
-                <CalendarHeart size={16} aria-hidden="true" /> Retirada{' '}
-                <b>{quando}</b>
+                <CalendarHeart size={16} aria-hidden="true" />{' '}
+                {entrega ? 'Entrega' : 'Retirada'} <b>{quando}</b>
               </p>
+              {entrega && (
+                <p className="ri-vitrine__obs">
+                  <b>Endereço:</b> {entrega} · valor da entrega a combinar
+                </p>
+              )}
             </div>
           </div>
           <dl className="ag-resumo">
@@ -1618,6 +1685,7 @@ function Encomenda({ inicio, cardapio, onVoltar, onConfirmar }) {
                   detalhe: `${t.massa} com ${nomesRecheio.toLowerCase()} · aguardando sinal de 50%`,
                   tema: t.tema.trim(),
                   obs: t.obs.trim(),
+                  entrega,
                   quando,
                   // pra montar a tela de confirmação com a foto e a fatia
                   modelo: t.modelo,
@@ -1753,7 +1821,7 @@ function MeusPedidos({ pedidos, onVoltar, onEncomendar }) {
                     : txt}
                 </p>
                 {p.st !== 'recusado' && p.st !== 'atendido' && (
-                  <Retirada quando={p.quando} />
+                  <Retirada quando={p.quando} entrega={p.entrega} />
                 )}
                 <a
                   className="ri-meu__zap"
@@ -2094,14 +2162,21 @@ export default function Rita({
       cpf: e.cpf,
       fone: e.fone,
       titulo: e.titulo,
-      detalhe: e.detalhe,
+      detalhe: e.entrega ? `${e.detalhe} · entrega a combinar` : e.detalhe,
       tema: e.tema,
       obs: e.obs,
       massa: e.massa,
       recheios: e.recheios,
       fatias: e.fatias,
       // o painel mostra isso em destaque no cartão da encomenda
-      ideia: [e.tema, e.obs && `Obs.: ${e.obs}`].filter(Boolean).join(' · '),
+      ideia: [
+        e.tema,
+        e.obs && `Obs.: ${e.obs}`,
+        e.entrega && `Entrega: ${e.entrega}`,
+      ]
+        .filter(Boolean)
+        .join(' · '),
+      entrega: e.entrega,
       quando: e.quando,
       valor: 0,
       st: 'pendente',
@@ -2190,7 +2265,7 @@ export default function Rita({
                   <dd>{pedido.tema}</dd>
                 </>
               )}
-              <dt>Retirada</dt>
+              <dt>{pedido.entrega ? 'Entrega' : 'Retirada'}</dt>
               <dd>{pedido.quando}</dd>
               <dt>Nome</dt>
               <dd>{pedido.completo}</dd>
@@ -2239,7 +2314,7 @@ export default function Rita({
                   </span>
                   <MessageCircle size={18} className="ri-ref__zap" />
                 </a>
-                <Retirada quando={pedido.quando} />
+                <Retirada quando={pedido.quando} entrega={pedido.entrega} />
                 <button className="ri-meus-bt" onClick={meusPedidos}>
                   <ClipboardList size={16} /> Acompanhar em Meus pedidos
                 </button>
